@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AHRAS 통합 행정 시스템</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #162032;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --line: #334155;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+    }
+    .wrap { max-width: 860px; margin: 0 auto; }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    h1 { font-size: 1.25rem; margin: 0; }
+    .sub { font-size: 0.85rem; color: var(--muted); }
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+    .tab-btn {
+      flex: 1;
+      padding: 10px 14px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #061322;
+      border-color: var(--accent);
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .card h2 { font-size: 1rem; margin: 0 0 12px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    input, select, textarea, button {
+      font: inherit;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 10px;
+      background: var(--card-2);
+      color: var(--text);
+    }
+    textarea { min-height: 90px; resize: vertical; }
+    button {
+      padding: 9px 12px;
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.secondary { background: #334155; }
+    button.ok { background: #15803d; }
+    button.danger { background: #b91c1c; }
+    button.sm { padding: 5px 8px; font-size: 0.8rem; }
+    .row-item {
+      background: var(--card-2);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 8px;
+    }
+    .row-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      background: #0f172a;
+      color: var(--accent);
+      border: 1px solid var(--line);
+    }
+    .pts { font-weight: 700; color: var(--ok); }
+    .doc-body {
+      white-space: pre-wrap;
+      color: #e2e8f0;
+      font-size: 0.9rem;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--line);
+    }
+    .status {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>AHRAS 통합 행정 시스템</h1>
+        <div class="sub">인원명부 · 주간 포인트 · 교범/공문 문서함</div>
+      </div>
+      <div id="connStatus" class="sub">연결 확인 중...</div>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="rosterTab">인원 / 포인트</button>
+      <button class="tab-btn" data-tab="docsTab">문서함 (교범·공문)</button>
+    </div>
+
+    <!-- 인원 및 포인트 탭 -->
+    <section id="rosterTab" class="panel active">
+      <div class="card">
+        <h2>인원 등록</h2>
+        <div class="grid">
+          <input id="nickInput" placeholder="닉네임 / 이름 *" />
+          <input id="rankInput" placeholder="계급 (예: 병장, 소위)" />
+          <input id="unitInput" placeholder="소속 / 부대" />
+          <input id="roleInput" placeholder="보직" />
+          <input id="weekPInput" type="number" step="0.5" placeholder="주간 포인트 (기본 0)" />
+          <input id="minPInput" type="number" step="0.5" placeholder="기준 포인트 (기본 0)" />
+        </div>
+        <button onclick="addMember()">인원 추가</button>
+      </div>
+
+      <div class="card">
+        <div class="row-top" style="margin-bottom:10px;">
+          <h2 style="margin:0;">인원명부</h2>
+          <input id="searchInput" placeholder="이름·계급·보직 검색" oninput="renderRoster()" style="max-width:220px;" />
+        </div>
+        <div id="rosterStatus" class="status"></div>
+        <div id="rosterList"></div>
+      </div>
+    </section>
+
+    <!-- 문서함 탭 -->
+    <section id="docsTab" class="panel">
+      <div class="card">
+        <h2>문서 등록</h2>
+        <div class="grid">
+          <select id="docCategory">
+            <option value="교범">교범</option>
+            <option value="공문">공문</option>
+            <option value="지침">지침</option>
+          </select>
+          <input id="docTitle" placeholder="문서 제목 *" />
+        </div>
+        <textarea id="docBody" placeholder="문서 본문 내용을 입력하세요 *"></textarea>
+        <div style="margin-top:10px;">
+          <button onclick="addDoc()">문서 등록</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>등록된 문서</h2>
+        <div id="docsStatus" class="status"></div>
+        <div id="docsList"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // 아래 두 값을 본인 Supabase 프로젝트 값으로 교체하세요.
+    const SUPABASE_URL = "여기에_PROJECT_URL_입력";
+    const SUPABASE_ANON_KEY = "여기에_ANON_KEY_입력";
+
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    let rosterCache = [];
+
+    // 탭 전환
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    async function loadAll() {
+      if (SUPABASE_URL.includes("여기에_") || SUPABASE_ANON_KEY.includes("여기에_")) {
+        document.getElementById("connStatus").textContent = "URL/KEY 설정 필요";
+        document.getElementById("rosterStatus").textContent = "코드 상단의 SUPABASE_URL과 SUPABASE_ANON_KEY를 먼저 입력해 주세요.";
+        return;
+      }
+      document.getElementById("connStatus").textContent = "Supabase 연결됨";
+      await Promise.all([loadRoster(), loadDocs()]);
+    }
+
+    async function loadRoster() {
+      const { data, error } = await db
+        .from("roster")
+        .select("*")
+        .order("id", { ascending: true });
+
+      if (error) {
+        document.getElementById("rosterStatus").textContent = "불러오기 오류: " + error.message;
+        return;
+      }
+      rosterCache = data || [];
+      document.getElementById("rosterStatus").textContent = `총 ${rosterCache.length}명 등록됨`;
+      renderRoster();
+    }
+
+    function renderRoster() {
+      const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+      const filtered = rosterCache.filter((m) =>
+        [m.nick, m.rank, m.unit, m.role].some((v) => (v || "").toLowerCase().includes(q))
+      );
+
+      const listEl = document.getElementById("rosterList");
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="sub">표시할 인원이 없습니다.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map((m) => {
+        const weekP = Number(m.week_p || 0);
+        const minP = Number(m.min_p || 0);
+        const statusLabel = minP > 0 ? (weekP >= minP ? "충족" : "미달") : (m.unfulfilled || "-");
+        return `
+          <div class="row-item">
+            <div class="row-top">
+              <div>
+                <strong>${esc(m.nick)}</strong>
+                <span class="badge">${esc(m.rank || "계급미상")}</span>
+                <span class="sub">${esc(m.unit || "")} ${m.role ? "· " + esc(m.role) : ""}</span>
+              </div>
+              <div class="pts">포인트: ${weekP} ${minP > 0 ? `/ ${minP}` : ""} (${esc(statusLabel)})</div>
+            </div>
+            <div style="margin-top:10px; display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="ok sm" onclick="changePoint(${m.id}, ${weekP}, 1)">+1점</button>
+              <button class="ok sm" onclick="changePoint(${m.id}, ${weekP}, 5)">+5점</button>
+              <button class="secondary sm" onclick="changePoint(${m.id}, ${weekP}, -1)">-1점</button>
+              <button class="danger sm" onclick="deleteMember(${m.id})">삭제</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function addMember() {
+      const nick = document.getElementById("nickInput").value.trim();
+      if (!nick) return alert("닉네임/이름을 입력해 주세요.");
+
+      const payload = {
+        nick,
+        rank: document.getElementById("rankInput").value.trim(),
+        unit: document.getElementById("unitInput").value.trim(),
+        role: document.getElementById("roleInput").value.trim(),
+        week_p: Number(document.getElementById("weekPInput").value || 0),
+        min_p: Number(document.getElementById("minPInput").value || 0)
+      };
+
+      const { error } = await db.from("roster").insert([payload]);
+      if (error) return alert("등록 실패: " + error.message);
+
+      ["nickInput", "rankInput", "unitInput", "roleInput", "weekPInput", "minPInput"].forEach((id) => {
+        document.getElementById(id).value = "";
+      });
+      await loadRoster();
+    }
+
+    async function changePoint(id, currentP, delta) {
+      const nextP = Number(currentP || 0) + Number(delta);
+      const { error } = await db.from("roster").update({ week_p: nextP }).eq("id", id);
+      if (error) return alert("포인트 수정 실패: " + error.message);
+      await loadRoster();
+    }
+
+    async function deleteMember(id) {
+      if (!confirm("해당 인원을 삭제할까요?")) return;
+      const { error } = await db.from("roster").delete().eq("id", id);
+      if (error) return alert("삭제 실패: " + error.message);
+      await loadRoster();
+    }
+
+    async function loadDocs() {
+      const { data, error } = await db
+        .from("docs")
+        .select("*")
+        .order("id", { ascending: false });
+
+      if (error) {
+        document.getElementById("docsStatus").textContent = "불러오기 오류: " + error.message;
+        return;
+      }
+
+      const docs = data || [];
+      document.getElementById("docsStatus").textContent = `총 ${docs.length}건 등록됨`;
+      const listEl = document.getElementById("docsList");
+
+      if (!docs.length) {
+        listEl.innerHTML = `<div class="sub">등록된 문서가 없습니다.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = docs.map((d) => `
+        <div class="row-item">
+          <div class="row-top">
+            <div>
+              <span class="badge">${esc(d.category || "문서")}</span>
+              <strong style="margin-left:6px;">${esc(d.title)}</strong>
+            </div>
+            <button class="danger sm" onclick="deleteDoc(${d.id})">삭제</button>
+          </div>
+          <div class="doc-body">${esc(d.body)}</div>
+        </div>
+      `).join("");
+    }
+
+    async function addDoc() {
+      const category = document.getElementById("docCategory").value;
+      const title = document.getElementById("docTitle").value.trim();
+      const body = document.getElementById("docBody").value.trim();
+      if (!title || !body) return alert("문서 제목과 본문을 모두 입력해 주세요.");
+
+      const { error } = await db.from("docs").insert([{ category, title, body }]);
+      if (error) return alert("문서 등록 실패: " + error.message);
+
+      document.getElementById("docTitle").value = "";
+      document.getElementById("docBody").value = "";
+      await loadDocs();
+    }
+
+    async function deleteDoc(id) {
+      if (!confirm("이 문서를 삭제할까요?")) return;
+      const { error } = await db.from("docs").delete().eq("id", id);
+      if (error) return alert("문서 삭제 실패: " + error.message);
+      await loadDocs();
+    }
+
+    function esc(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    loadAll();
+  </script>
+</body>
+</html>
