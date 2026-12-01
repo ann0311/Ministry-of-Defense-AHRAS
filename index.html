@@ -6,23 +6,24 @@
   <title>AHRAS v3 · 통합 행정 포털</title>
   <style>
     :root {
-      --bg: #0b0e14;
-      --bg-grad: radial-gradient(circle at 50% -10%, #172236 0%, #0b0e14 58%);
-      --panel: rgba(20, 26, 36, 0.94);
-      --panel-2: rgba(27, 35, 48, 0.92);
-      --line: rgba(148, 163, 184, 0.16);
-      --line-strong: rgba(148, 163, 184, 0.28);
-      --text: #f1f5f9;
+      --bg: #080b10;
+      --bg-glow: radial-gradient(ellipse 85% 45% at 50% -5%, rgba(56, 189, 248, 0.14), transparent 70%);
+      --surface: rgba(17, 23, 34, 0.94);
+      --surface-2: rgba(24, 32, 46, 0.94);
+      --surface-3: rgba(11, 15, 23, 0.82);
+      --line: rgba(148, 163, 184, 0.15);
+      --line-hi: rgba(148, 163, 184, 0.28);
+      --ink: #f1f5f9;
       --muted: #8b9bb4;
-      --accent: #38bdf8;
-      --accent-soft: rgba(56, 189, 248, 0.14);
+      --cyan: #38bdf8;
+      --cyan-bg: rgba(56, 189, 248, 0.13);
       --ok: #22c55e;
-      --ok-soft: rgba(34, 197, 94, 0.14);
+      --ok-bg: rgba(34, 197, 94, 0.14);
       --warn: #f59e0b;
-      --warn-soft: rgba(245, 158, 11, 0.14);
+      --warn-bg: rgba(245, 158, 11, 0.14);
       --bad: #ef4444;
-      --bad-soft: rgba(239, 68, 68, 0.14);
-      --shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+      --bad-bg: rgba(239, 68, 68, 0.14);
+      --shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
     }
 
     * { box-sizing: border-box; }
@@ -30,30 +31,31 @@
     body {
       margin: 0;
       min-height: 100vh;
-      background: var(--bg-grad);
       background-color: var(--bg);
-      color: var(--text);
+      background-image: var(--bg-glow);
+      color: var(--ink);
       font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Segoe UI", sans-serif;
       line-height: 1.5;
-      padding: 16px 14px 48px;
+      padding: 14px 12px 52px;
       -webkit-font-smoothing: antialiased;
     }
 
-    .shell {
-      max-width: 900px;
+    .wrap {
+      max-width: 920px;
       margin: 0 auto;
     }
 
-    .hero {
-      background: linear-gradient(135deg, rgba(25, 35, 51, 0.97), rgba(16, 22, 32, 0.97));
-      border: 1px solid var(--line-strong);
-      border-radius: 14px;
+    /* 상단 지휘/행정 헤더 */
+    .header {
+      background: linear-gradient(155deg, rgba(22, 30, 45, 0.97), rgba(13, 18, 28, 0.97));
+      border: 1px solid var(--line-hi);
+      border-radius: 16px;
       padding: 16px 18px;
       box-shadow: var(--shadow);
       margin-bottom: 12px;
     }
 
-    .hero-top {
+    .header-top {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
@@ -61,74 +63,71 @@
       flex-wrap: wrap;
     }
 
-    .eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.72rem;
-      font-weight: 700;
+    .tag-sys {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 800;
       letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--accent);
-      background: var(--accent-soft);
+      color: var(--cyan);
+      background: var(--cyan-bg);
       border: 1px solid rgba(56, 189, 248, 0.28);
-      padding: 3px 9px;
+      padding: 2px 9px;
       border-radius: 999px;
       margin-bottom: 6px;
     }
 
-    .hero-title {
+    .title {
       margin: 0;
       font-size: 1.24rem;
       font-weight: 800;
       letter-spacing: -0.02em;
     }
 
-    .hero-sub {
-      margin-top: 3px;
-      font-size: 0.82rem;
+    .sub {
+      font-size: 0.8rem;
       color: var(--muted);
+      margin-top: 2px;
     }
 
-    .status-badge {
+    .conn-pill {
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 700;
       padding: 6px 12px;
       border-radius: 999px;
-      background: rgba(15, 23, 42, 0.85);
-      border: 1px solid var(--line-strong);
+      background: var(--surface-3);
+      border: 1px solid var(--line-hi);
       color: var(--muted);
     }
 
-    .dot {
+    .conn-dot {
       width: 7px;
       height: 7px;
       border-radius: 50%;
       background: var(--muted);
     }
 
-    .status-badge.ok {
+    .conn-pill.ok {
       color: #86efac;
       border-color: rgba(34, 197, 94, 0.35);
       background: rgba(20, 83, 45, 0.28);
     }
-    .status-badge.ok .dot { background: var(--ok); }
+    .conn-pill.ok .conn-dot { background: var(--ok); }
 
-    .status-badge.err {
+    .conn-pill.err {
       color: #fca5a5;
       border-color: rgba(239, 68, 68, 0.35);
       background: rgba(127, 29, 29, 0.28);
     }
-    .status-badge.err .dot { background: var(--bad); }
+    .conn-pill.err .conn-dot { background: var(--bad); }
 
-    .session-bar {
+    .auth-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
       margin-top: 12px;
       padding-top: 12px;
@@ -136,41 +135,35 @@
       font-size: 0.8rem;
     }
 
-    .session-info {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .perm-pill {
-      padding: 4px 10px;
+    .session-pill {
+      display: inline-block;
+      padding: 3px 10px;
       border-radius: 999px;
       font-size: 0.74rem;
       font-weight: 700;
       background: rgba(148, 163, 184, 0.14);
       color: #cbd5e1;
-      border: 1px solid var(--line-strong);
+      border: 1px solid var(--line-hi);
     }
 
-    .perm-pill.elevated {
-      background: var(--accent-soft);
-      color: var(--accent);
-      border-color: rgba(56, 189, 248, 0.3);
+    .session-pill.active {
+      background: var(--cyan-bg);
+      color: var(--cyan);
+      border-color: rgba(56, 189, 248, 0.32);
     }
 
-    .auth-box {
+    .auth-drawer {
       display: none;
       margin-top: 12px;
       padding: 14px;
       border-radius: 12px;
-      background: rgba(11, 15, 23, 0.86);
-      border: 1px solid var(--line-strong);
+      background: var(--surface-3);
+      border: 1px solid var(--line-hi);
     }
 
-    .auth-box.open { display: block; }
+    .auth-drawer.open { display: block; }
 
-    .kpi-row {
+    .stats {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 8px;
@@ -179,47 +172,50 @@
       border-top: 1px solid var(--line);
     }
 
-    .kpi {
-      background: rgba(11, 15, 23, 0.55);
+    .stat {
+      background: var(--surface-3);
       border: 1px solid var(--line);
       border-radius: 10px;
       padding: 10px 12px;
     }
 
-    .kpi-label { font-size: 0.74rem; color: var(--muted); }
-    .kpi-val { margin-top: 2px; font-size: 1.05rem; font-weight: 800; }
+    .stat-k { font-size: 0.72rem; color: var(--muted); }
+    .stat-v { font-size: 1.06rem; font-weight: 800; margin-top: 2px; }
 
-    .tabs {
+    /* 탭 */
+    .nav {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
       margin-bottom: 12px;
     }
 
-    .tab-btn {
+    .nav-btn {
       padding: 11px 14px;
-      border-radius: 11px;
+      border-radius: 12px;
       border: 1px solid var(--line);
-      background: var(--panel);
+      background: var(--surface);
       color: var(--muted);
-      font-weight: 700;
+      font-weight: 800;
       font-size: 0.9rem;
       cursor: pointer;
+      transition: all 0.15s ease;
     }
 
-    .tab-btn.active {
+    .nav-btn.active {
       background: linear-gradient(180deg, #ffffff, #e2e8f0);
-      color: #090d16;
+      color: #080b10;
       border-color: #ffffff;
     }
 
-    .panel { display: none; }
-    .panel.active { display: block; }
+    .view { display: none; }
+    .view.active { display: block; }
 
+    /* 패널 */
     .card {
-      background: var(--panel);
+      background: var(--surface);
       border: 1px solid var(--line);
-      border-radius: 14px;
+      border-radius: 16px;
       padding: 16px;
       box-shadow: var(--shadow);
       margin-bottom: 12px;
@@ -251,7 +247,7 @@
       .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
 
-    .field-label {
+    label {
       display: block;
       font-size: 0.72rem;
       color: var(--muted);
@@ -264,78 +260,58 @@
       padding: 9px 11px;
       border-radius: 10px;
       border: 1px solid var(--line);
-      background: rgba(11, 15, 23, 0.75);
-      color: var(--text);
+      background: var(--surface-3);
+      color: var(--ink);
       font-size: 0.86rem;
       font-family: inherit;
       outline: none;
     }
 
     input:focus, select:focus, textarea:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px var(--accent-soft);
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px var(--cyan-bg);
     }
 
-    textarea { min-height: 96px; resize: vertical; }
+    textarea { min-height: 98px; resize: vertical; }
 
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 5px;
       padding: 9px 14px;
       border-radius: 10px;
       border: 1px solid transparent;
-      font-weight: 700;
-      font-size: 0.84rem;
-      cursor: pointer;
-      color: #fff;
       background: linear-gradient(180deg, #3b82f6, #2563eb);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.83rem;
+      cursor: pointer;
     }
 
-    .btn:disabled {
-      opacity: 0.42;
-      cursor: not-allowed;
-    }
-
-    .btn-sub {
-      background: rgba(148, 163, 184, 0.12);
-      color: var(--text);
-      border-color: var(--line-strong);
-    }
-
-    .btn-ok {
-      background: rgba(34, 197, 94, 0.16);
-      color: #86efac;
-      border-color: rgba(34, 197, 94, 0.34);
-    }
-
-    .btn-bad {
-      background: rgba(239, 68, 68, 0.16);
-      color: #fca5a5;
-      border-color: rgba(239, 68, 68, 0.34);
-    }
-
-    .btn-sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 8px; }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-ghost { background: rgba(148, 163, 184, 0.12); color: var(--ink); border-color: var(--line-hi); }
+    .btn-ok { background: var(--ok-bg); color: #86efac; border-color: rgba(34, 197, 94, 0.34); }
+    .btn-bad { background: var(--bad-bg); color: #fca5a5; border-color: rgba(239, 68, 68, 0.34); }
+    .btn-sm { padding: 6px 10px; font-size: 0.76rem; border-radius: 8px; }
 
     .meta { font-size: 0.8rem; color: var(--muted); margin-bottom: 10px; }
 
-    .filter-row {
+    .toolbar {
       display: flex;
-      gap: 8px;
+      gap: 6px;
       flex-wrap: wrap;
       align-items: center;
     }
 
-    .item {
-      background: var(--panel-2);
+    .member-card {
+      background: var(--surface-2);
       border: 1px solid var(--line);
-      border-radius: 12px;
+      border-radius: 13px;
       padding: 13px 14px;
       margin-bottom: 9px;
     }
 
-    .item-top {
+    .member-top {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
@@ -343,844 +319,111 @@
       flex-wrap: wrap;
     }
 
-    .person-name { font-weight: 800; font-size: 0.98rem; }
+    .member-name { font-weight: 800; font-size: 0.98rem; }
 
     .chip {
       display: inline-block;
-      margin-left: 6px;
-      padding: 2px 8px;
-      border-radius: 6px;
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      margin-left: 5px;
       vertical-align: middle;
     }
 
-    .chip-rank {
-      color: var(--accent);
-      background: var(--accent-soft);
-      border: 1px solid rgba(56, 189, 248, 0.25);
-    }
+    .chip-rank { background: var(--cyan-bg); color: var(--cyan); border: 1px solid rgba(56, 189, 248, 0.25); }
+    .chip-role { background: var(--warn-bg); color: #fde68a; border: 1px solid rgba(245, 158, 11, 0.28); }
+    .chip-perm { background: rgba(139, 92, 246, 0.16); color: #c4b5fd; border: 1px solid rgba(139, 92, 246, 0.3); }
 
-    .chip-role {
-      color: #fde68a;
-      background: rgba(245, 158, 11, 0.14);
-      border: 1px solid rgba(245, 158, 11, 0.28);
-    }
-
-    .chip-perm {
-      color: #c4b5fd;
-      background: rgba(139, 92, 246, 0.16);
-      border: 1px solid rgba(139, 92, 246, 0.3);
-    }
-
-    .person-sub { margin-top: 4px; font-size: 0.8rem; color: var(--muted); }
-
-    .pt-box { text-align: right; }
-    .pt-main { font-size: 0.94rem; font-weight: 800; }
+    .pt-right { text-align: right; }
+    .pt-val { font-size: 0.95rem; font-weight: 800; }
     .pt-ok { color: var(--ok); }
     .pt-warn { color: var(--warn); }
 
-    .pt-state {
+    .pt-badge {
       display: inline-block;
       margin-top: 2px;
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 700;
       padding: 1px 7px;
       border-radius: 999px;
     }
 
-    .state-ok { background: var(--ok-soft); color: #86efac; }
-    .state-warn { background: var(--warn-soft); color: #fcd34d; }
+    .pt-badge.ok { background: var(--ok-bg); color: #86efac; }
+    .pt-badge.warn { background: var(--warn-bg); color: #fcd34d; }
 
-    .item-actions {
+    .member-actions {
       display: flex;
       gap: 6px;
       flex-wrap: wrap;
-      margin-top: 11px;
-      padding-top: 10px;
+      margin-top: 10px;
+      padding-top: 9px;
       border-top: 1px solid var(--line);
     }
 
-    .edit-drawer {
+    .drawer {
       display: none;
       margin-top: 10px;
       padding: 12px;
       border-radius: 10px;
-      background: rgba(11, 15, 23, 0.75);
-      border: 1px solid var(--line-strong);
+      background: var(--surface-3);
+      border: 1px solid var(--line-hi);
     }
 
-    .edit-drawer.open { display: block; }
+    .drawer.open { display: block; }
 
-    .doc-content {
-      margin-top: 10px;
-      padding-top: 10px;
+    .doc-body {
+      margin-top: 9px;
+      padding-top: 9px;
       border-top: 1px solid var(--line);
       white-space: pre-wrap;
       font-size: 0.88rem;
-      color: #cbd5e1;
+      color: #d7e2ee;
     }
 
     .empty {
       text-align: center;
       padding: 22px 12px;
       color: var(--muted);
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       border: 1px dashed var(--line);
       border-radius: 10px;
     }
   </style>
 </head>
 <body>
-  <div class="shell">
-    <header class="hero">
-      <div class="hero-top">
+  <div class="wrap">
+    <header class="header">
+      <div class="header-top">
         <div>
-          <div class="eyebrow">AHRAS v3 · LOCKED ACCESS ADMIN</div>
-          <h1 class="hero-title">AHRAS v3 · 통합 행정 포털</h1>
-          <div class="hero-sub">인증 기반 역할·권한 제어 · 인원명부 · 주간 포인트 · 교범/공문함</div>
+          <div class="tag-sys">AHRAS v3 · COMMAND &amp; ADMIN</div>
+          <h1 class="title">AHRAS v3 · 통합 행정 포털</h1>
+          <div class="sub">인원명부 · 주간 포인트 · 역할/권한 제어 · 교범/공문함</div>
         </div>
-        <div id="connBadge" class="status-badge">
-          <span class="dot"></span>
-          <span id="connText">연결 확인 중...</span>
-        </div>
-      </div>
-
-      <div class="session-bar">
-        <div class="session-info">
-          <span style="color:var(--muted);">접속 상태:</span>
-          <span id="sessionBadge" class="perm-pill">일반 인원 (열람 전용)</span>
-        </div>
-        <div style="display:flex; gap:6px; flex-wrap:wrap;">
-          <button class="btn btn-sub btn-sm" onclick="initPortal()">새로고침</button>
-          <button class="btn btn-sub btn-sm" onclick="toggleAuthBox()">권한 인증 / 로그인</button>
-          <button id="logoutBtn" class="btn btn-bad btn-sm" onclick="lockToViewer()" style="display:none;">열람 모드로 잠금</button>
+        <div id="connPill" class="conn-pill">
+          <span class="conn-dot"></span>
+          <span id="connText">연결 확인 중</span>
         </div>
       </div>
 
-      <div id="authBox" class="auth-box">
-        <div style="font-weight:700; font-size:0.9rem; margin-bottom:8px;">역할 및 관리자 인증</div>
+      <div class="auth-bar">
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span style="color:var(--muted);">권한 상태:</span>
+          <span id="sessionPill" class="session-pill">일반 인원 (열람 전용)</span>
+        </div>
+        <div class="toolbar">
+          <button class="btn btn-ghost btn-sm" onclick="reloadAll()">새로고침</button>
+          <button class="btn btn-ghost btn-sm" onclick="toggleAuth()">권한 인증</button>
+          <button id="lockBtn" class="btn btn-bad btn-sm" onclick="lockSession()" style="display:none;">잠금</button>
+        </div>
+      </div>
+
+      <div id="authDrawer" class="auth-drawer">
+        <div style="font-weight:800; font-size:0.88rem; margin-bottom:8px;">역할 및 권한 인증</div>
         <div class="grid grid-3" style="margin-bottom:10px;">
           <div>
-            <label class="field-label">접속자 닉네임 / 성명 *</label>
-            <input id="loginNickInput" placeholder="예: sunwoo_5567" />
+            <label>닉네임 / 성명 *</label>
+            <input id="authNick" placeholder="닉네임 입력" />
           </div>
           <div>
-            <label class="field-label">요청 역할 / 권한</label>
-            <select id="loginRoleSelect">
-              <option value="Admin">Admin</option>
-              <option value="Mod">Mod</option>
-              <option value="총무력부">총무력부</option>
-              <option value="국군본부">국군본부</option>
-              <option value="연방작전사령부">연방작전사령부 (사령부)</option>
-              <option value="합동특수전군단">합동특수전군단</option>
-              <option value="주둔군단">주둔군단</option>
-              <option value="1사단">1사단</option>
-              <option value="5사단">5사단</option>
-              <option value="안보원수실">안보원수실</option>
-            </select>
-          </div>
-          <div>
-            <label class="field-label">인증 코드</label>
-            <input id="loginCodeInput" type="password" placeholder="인증 코드 입력" />
-          </div>
-        </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn btn-sm" onclick="verifyLogin()">인증 후 권한 적용</button>
-          <button class="btn btn-sub btn-sm" onclick="toggleAuthBox(false)">취소</button>
-        </div>
-      </div>
-
-      <div class="kpi-row">
-        <div class="kpi">
-          <div class="kpi-label">등록 인원</div>
-          <div id="kpiRoster" class="kpi-val">0명</div>
-        </div>
-        <div class="kpi">
-          <div class="kpi-label">기준 충족</div>
-          <div id="kpiPass" class="kpi-val">0 / 0명</div>
-        </div>
-        <div class="kpi">
-          <div class="kpi-label">보관 문서</div>
-          <div id="kpiDocs" class="kpi-val">0건</div>
-        </div>
-      </div>
-    </header>
-
-    <nav class="tabs">
-      <button class="tab-btn active" data-panel="rosterPanel">인원 · 역할/포인트</button>
-      <button class="tab-btn" data-panel="docsPanel">교범 · 공문함</button>
-    </nav>
-
-    <section id="rosterPanel" class="panel active">
-      <div class="card">
-        <div class="card-head">
-          <h2 class="card-title">인원 및 역할·권한 등록</h2>
-        </div>
-        <div class="grid grid-3">
-          <div>
-            <label class="field-label">닉네임 / 성명 *</label>
-            <input id="nickInput" placeholder="예: sunwoo_5567" />
-          </div>
-          <div>
-            <label class="field-label">계급</label>
-            <input id="rankInput" placeholder="예: 대장, 소위, 병장" />
-          </div>
-          <div>
-            <label class="field-label">소속 / 부대</label>
-            <input id="unitInput" placeholder="예: 국군본부" />
-          </div>
-          <div>
-            <label class="field-label">역할 (부대/기관)</label>
-            <select id="roleSelect">
-              <option value="국군본부">국군본부</option>
-              <option value="연방작전사령부">연방작전사령부</option>
-              <option value="합동특수전군단">합동특수전군단</option>
-              <option value="주둔군단">주둔군단</option>
-              <option value="5사단">5사단</option>
-              <option value="1사단">1사단</option>
-              <option value="총무력부">총무력부</option>
-              <option value="안보원수실">안보원수실</option>
-            </select>
-          </div>
-          <div>
-            <label class="field-label">권한 등급</label>
-            <select id="permSelect">
-              <option value="일반">일반</option>
-              <option value="Mod">Mod</option>
-              <option value="Admin">Admin</option>
-            </select>
-          </div>
-          <div>
-            <label class="field-label">보직 / 세부 임무</label>
-            <input id="postInput" placeholder="예: 국군참모총장" />
-          </div>
-          <div>
-            <label class="field-label">주간 포인트</label>
-            <input id="weekPInput" type="number" step="0.5" placeholder="0" />
-          </div>
-          <div>
-            <label class="field-label">기준 포인트</label>
-            <input id="minPInput" type="number" step="0.5" placeholder="0" />
-          </div>
-        </div>
-        <button id="addMemberBtn" class="btn" onclick="addMember()">인원 추가</button>
-      </div>
-
-      <div class="card">
-        <div class="card-head">
-          <h2 class="card-title">인원명부 및 권한 관리</h2>
-          <div class="filter-row">
-            <select id="roleFilterSelect" onchange="renderRoster()" style="width:auto; min-width:140px;">
-              <option value="">전체 역할</option>
-              <option value="국군본부">국군본부</option>
-              <option value="연방작전사령부">연방작전사령부</option>
-              <option value="합동특수전군단">합동특수전군단</option>
-              <option value="주둔군단">주둔군단</option>
-              <option value="5사단">5사단</option>
-              <option value="1사단">1사단</option>
-              <option value="총무력부">총무력부</option>
-              <option value="안보원수실">안보원수실</option>
-            </select>
-            <input id="searchInput" placeholder="이름·계급·권한 검색" oninput="renderRoster()" style="max-width:200px;" />
-          </div>
-        </div>
-        <div id="rosterStatus" class="meta">대기 중...</div>
-        <div id="rosterList"></div>
-      </div>
-    </section>
-
-    <section id="docsPanel" class="panel">
-      <div class="card">
-        <div class="card-head">
-          <h2 class="card-title">교범 · 공문 작성</h2>
-        </div>
-        <div class="grid">
-          <div>
-            <label class="field-label">문서 구분</label>
-            <select id="docCategory">
-              <option value="공문">공문</option>
-              <option value="교범">교범</option>
-              <option value="지침">지침</option>
-            </select>
-          </div>
-          <div>
-            <label class="field-label">문서 제목 *</label>
-            <input id="docTitle" placeholder="문서 제목을 입력하세요" />
-          </div>
-        </div>
-        <label class="field-label">문서 본문 *</label>
-        <textarea id="docBody" placeholder="공문 또는 교범 본문 내용을 입력하세요"></textarea>
-        <div style="margin-top: 12px;">
-          <button id="addDocBtn" class="btn" onclick="addDoc()">문서 등록</button>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-head">
-          <h2 class="card-title">등록된 교범 · 공문</h2>
-        </div>
-        <div id="docsStatus" class="meta">대기 중...</div>
-        <div id="docsList"></div>
-      </div>
-    </section>
-  </div>
-
-  <script>
-    const SUPABASE_URL = "https://pruhxetkfojxhqhrclry.supabase.co";
-    const SUPABASE_KEY = "sb_publishable__cStAHBk_CcRUcOASHLHHA_AOzqikTd";
-
-    const ACCESS_CODES = {
-      Admin: "2663",
-      Mod: "2612",
-      총무력부: "9090",
-      국군본부: "1303",
-      연방작전사령부: "",
-      합동특수전군단: "0707",
-      주둔군단: "0001",
-      "1사단": "1111",
-      "5사단": "0556"
-    };
-
-    const ROLES = [
-      "국군본부",
-      "연방작전사령부",
-      "합동특수전군단",
-      "주둔군단",
-      "5사단",
-      "1사단",
-      "총무력부",
-      "안보원수실"
-    ];
-    const PERMS = ["일반", "Mod", "Admin"];
-
-    let currentSession = {
-      verified: false,
-      nick: "",
-      role: "일반"
-    };
-
-    let rosterCache = [];
-    let docsCache = [];
-    let openEditId = null;
-
-    function parseRoleMeta(rawRole, unitFallback) {
-      const parts = String(rawRole || "").split("|").map((s) => s.trim());
-      let role = ROLES.includes(parts[0]) ? parts[0] : (ROLES.find((r) => String(unitFallback || "").includes(r)) || "국군본부");
-      let perm = PERMS.includes(parts[1]) ? parts[1] : "일반";
-      let post = parts.length >= 3 ? parts.slice(2).join(" | ") : (parts[0] && !ROLES.includes(parts[0]) ? parts[0] : "");
-      return { role, perm, post };
-    }
-
-    function encodeRoleMeta(role, perm, post) {
-      return `${role || "국군본부"} | ${perm || "일반"} | ${post || ""}`;
-    }
-
-    function toggleAuthBox(forceState) {
-      const box = document.getElementById("authBox");
-      if (!box) return;
-      if (typeof forceState === "boolean") {
-        box.classList.toggle("open", forceState);
-      } else {
-        box.classList.toggle("open");
-      }
-    }
-
-    function verifyLogin() {
-      const nick = (document.getElementById("loginNickInput").value || "").trim();
-      const requestedRole = document.getElementById("loginRoleSelect").value;
-      const code = (document.getElementById("loginCodeInput").value || "").trim();
-
-      if (!nick) return alert("접속자 닉네임 또는 성명을 입력해 주세요.");
-
-      const requiredCode = Object.prototype.hasOwnProperty.call(ACCESS_CODES, requestedRole)
-        ? ACCESS_CODES[requestedRole]
-        : "";
-
-      if (requiredCode && code !== requiredCode) {
-        return alert(`${requestedRole} 인증 코드가 일치하지 않습니다.`);
-      }
-
-      currentSession = {
-        verified: true,
-        nick,
-        role: requestedRole
-      };
-
-      document.getElementById("loginCodeInput").value = "";
-      toggleAuthBox(false);
-      applySessionUi();
-      renderRoster();
-      renderDocs();
-      alert(`${nick} (${requestedRole}) 인증이 완료되었습니다.`);
-    }
-
-    function lockToViewer() {
-      currentSession = {
-        verified: false,
-        nick: "",
-        role: "일반"
-      };
-      applySessionUi();
-      renderRoster();
-      renderDocs();
-    }
-
-    function canAddMember() {
-      return currentSession.verified && currentSession.role !== "일반";
-    }
-
-    function canEditRoster(member) {
-      if (!currentSession.verified || currentSession.role === "일반") return false;
-      const actor = currentSession.role;
-      if (actor === "Admin" || actor === "Mod") return true;
-      const meta = parseRoleMeta(member?.role, member?.unit);
-      if (["국군본부", "연방작전사령부", "총무력부", "안보원수실"].includes(actor)) return true;
-      return actor === meta.role;
-    }
-
-    function canDeleteRoster() {
-      return currentSession.verified && (currentSession.role === "Admin" || currentSession.role === "Mod");
-    }
-
-    function canPostDoc() {
-      return currentSession.verified && currentSession.role !== "일반";
-    }
-
-    function canDeleteDoc() {
-      return currentSession.verified && (currentSession.role === "Admin" || currentSession.role === "Mod");
-    }
-
-    function applySessionUi() {
-      const badge = document.getElementById("sessionBadge");
-      const logoutBtn = document.getElementById("logoutBtn");
-      const addMemberBtn = document.getElementById("addMemberBtn");
-      const addDocBtn = document.getElementById("addDocBtn");
-
-      if (!currentSession.verified || currentSession.role === "일반") {
-        badge.className = "perm-pill";
-        badge.textContent = "일반 인원 (열람 전용 · 잠금)";
-        logoutBtn.style.display = "none";
-        addMemberBtn.disabled = true;
-        addDocBtn.disabled = true;
-      } else {
-        badge.className = "perm-pill elevated";
-        badge.textContent = `${currentSession.nick} · ${currentSession.role} 인증됨`;
-        logoutBtn.style.display = "inline-flex";
-        addMemberBtn.disabled = false;
-        addDocBtn.disabled = false;
-      }
-    }
-
-    function setConnectionState(mode, label) {
-      const badge = document.getElementById("connBadge");
-      const text = document.getElementById("connText");
-      if (!badge || !text) return;
-      badge.className = "status-badge" + (mode === "ok" ? " ok" : mode === "err" ? " err" : "");
-      text.textContent = label;
-    }
-
-    function updateKpis() {
-      const total = rosterCache.length;
-      const passed = rosterCache.filter((m) => {
-        const w = Number(m.week_p || 0);
-        const min = Number(m.min_p || 0);
-        return min > 0 ? w >= min : true;
-      }).length;
-
-      document.getElementById("kpiRoster").textContent = `${total}명`;
-      document.getElementById("kpiPass").textContent = `${passed} / ${total}명`;
-      document.getElementById("kpiDocs").textContent = `${docsCache.length}건`;
-    }
-
-    async function sbApi(path, options = {}) {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 7000);
-
-      try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
-          ...options,
-          signal: controller.signal,
-          headers: {
-            "apikey": SUPABASE_KEY,
-            "Authorization": `Bearer ${SUPABASE_KEY}`,
-            "Content-Type": "application/json",
-            "Prefer": options.prefer || "return=representation",
-            ...(options.headers || {})
-          }
-        });
-
-        const raw = await res.text();
-        let parsed = null;
-        try {
-          parsed = raw ? JSON.parse(raw) : null;
-        } catch {
-          parsed = raw;
-        }
-
-        if (!res.ok) {
-          const msg = typeof parsed === "object" && parsed && parsed.message
-            ? parsed.message
-            : (raw || `HTTP ${res.status}`);
-          throw new Error(msg);
-        }
-        return parsed;
-      } catch (err) {
-        if (err && err.name === "AbortError") {
-          throw new Error("응답 시간 초과 (네트워크 또는 DB 응답 지연)");
-        }
-        throw err;
-      } finally {
-        clearTimeout(timer);
-      }
-    }
-
-    document.querySelectorAll(".tab-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
-        document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
-        btn.classList.add("active");
-        document.getElementById(btn.dataset.panel).classList.add("active");
-      });
-    });
-
-    async function initPortal() {
-      applySessionUi();
-      setConnectionState("idle", "연결 확인 중...");
-
-      const [rosterOk, docsOk] = await Promise.all([loadRoster(), loadDocs()]);
-      updateKpis();
-
-      if (rosterOk && docsOk) {
-        setConnectionState("ok", "연결됨");
-      } else if (rosterOk || docsOk) {
-        setConnectionState("ok", "부분 연결됨");
-      } else {
-        setConnectionState("err", "연결 실패");
-      }
-    }
-
-    async function loadRoster() {
-      try {
-        const rows = await sbApi("roster?select=*&order=id.asc");
-        rosterCache = Array.isArray(rows) ? rows : [];
-        document.getElementById("rosterStatus").textContent = `총 ${rosterCache.length}명 등록됨`;
-        renderRoster();
-        return true;
-      } catch (err) {
-        document.getElementById("rosterStatus").textContent = "인원 불러오기 오류: " + (err.message || err);
-        renderRoster();
-        return false;
-      }
-    }
-
-    function renderRoster() {
-      const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
-      const roleFilter = document.getElementById("roleFilterSelect").value || "";
-
-      const rows = rosterCache.filter((m) => {
-        const meta = parseRoleMeta(m.role, m.unit);
-        if (roleFilter && meta.role !== roleFilter) return false;
-        if (!q) return true;
-        return [m.nick, m.rank, m.unit, meta.role, meta.perm, meta.post]
-          .some((v) => (v || "").toLowerCase().includes(q));
-      });
-
-      const list = document.getElementById("rosterList");
-      if (!rows.length) {
-        list.innerHTML = `<div class="empty">표시할 인원이 없습니다.</div>`;
-        return;
-      }
-
-      list.innerHTML = rows.map((m) => {
-        const meta = parseRoleMeta(m.role, m.unit);
-        const weekP = Number(m.week_p || 0);
-        const minP = Number(m.min_p || 0);
-        const isOk = minP > 0 ? weekP >= minP : true;
-        const badgeText = minP > 0 ? (isOk ? "충족" : "미달") : (m.unfulfilled || "일반");
-        const editable = canEditRoster(m);
-        const deletable = canDeleteRoster();
-        const isOpen = openEditId === m.id;
-
-        return `
-          <div class="item">
-            <div class="item-top">
-              <div>
-                <span class="person-name">${esc(m.nick)}</span>
-                <span class="chip chip-rank">${esc(m.rank || "계급미상")}</span>
-                <span class="chip chip-role">${esc(meta.role)}</span>
-                <span class="chip chip-perm">${esc(meta.perm)}</span>
-                <div class="person-sub">
-                  ${esc(m.unit || "소속 미지정")}${meta.post ? " · " + esc(meta.post) : ""}
-                </div>
-              </div>
-              <div class="pt-box">
-                <div class="pt-main ${isOk ? "pt-ok" : "pt-warn"}">
-                  ${weekP}${minP > 0 ? " / " + minP : ""}점
-                </div>
-                <span class="pt-state ${isOk ? "state-ok" : "state-warn"}">${esc(badgeText)}</span>
-              </div>
-            </div>
-
-            <div class="item-actions">
-              <button class="btn btn-ok btn-sm" onclick="changePoint(${m.id}, ${weekP}, 1)" ${editable ? "" : "disabled"}>+1점</button>
-              <button class="btn btn-ok btn-sm" onclick="changePoint(${m.id}, ${weekP}, 5)" ${editable ? "" : "disabled"}>+5점</button>
-              <button class="btn btn-sub btn-sm" onclick="changePoint(${m.id}, ${weekP}, -1)" ${editable ? "" : "disabled"}>-1점</button>
-              <button class="btn btn-sub btn-sm" onclick="toggleEdit(${m.id})">${isOpen ? "닫기" : "역할·정보 수정"}</button>
-              <button class="btn btn-bad btn-sm" onclick="deleteMember(${m.id})" ${deletable ? "" : "disabled"}>삭제</button>
-            </div>
-
-            <div id="editDrawer_${m.id}" class="edit-drawer ${isOpen ? "open" : ""}">
-              <div class="grid grid-3" style="margin-bottom:8px;">
-                <div>
-                  <label class="field-label">닉네임 / 성명</label>
-                  <input id="ed_nick_${m.id}" value="${esc(m.nick)}" ${editable ? "" : "disabled"} />
-                </div>
-                <div>
-                  <label class="field-label">계급</label>
-                  <input id="ed_rank_${m.id}" value="${esc(m.rank || "")}" ${editable ? "" : "disabled"} />
-                </div>
-                <div>
-                  <label class="field-label">소속 / 부대</label>
-                  <input id="ed_unit_${m.id}" value="${esc(m.unit || "")}" ${editable ? "" : "disabled"} />
-                </div>
-                <div>
-                  <label class="field-label">역할</label>
-                  <select id="ed_role_${m.id}" ${editable ? "" : "disabled"}>
-                    ${ROLES.map((r) => `<option value="${r}" ${meta.role === r ? "selected" : ""}>${r}</option>`).join("")}
-                  </select>
-                </div>
-                <div>
-                  <label class="field-label">권한</label>
-                  <select id="ed_perm_${m.id}" ${editable ? "" : "disabled"}>
-                    ${PERMS.map((p) => `<option value="${p}" ${meta.perm === p ? "selected" : ""}>${p}</option>`).join("")}
-                  </select>
-                </div>
-                <div>
-                  <label class="field-label">보직 / 세부 임무</label>
-                  <input id="ed_post_${m.id}" value="${esc(meta.post || "")}" ${editable ? "" : "disabled"} />
-                </div>
-                <div>
-                  <label class="field-label">주간 포인트</label>
-                  <input id="ed_weekp_${m.id}" type="number" step="0.5" value="${weekP}" ${editable ? "" : "disabled"} />
-                </div>
-                <div>
-                  <label class="field-label">기준 포인트</label>
-                  <input id="ed_minp_${m.id}" type="number" step="0.5" value="${minP}" ${editable ? "" : "disabled"} />
-                </div>
-              </div>
-              ${
-                editable
-                  ? `<button class="btn btn-sm" onclick="saveMemberEdit(${m.id})">변경사항 저장</button>`
-                  : `<div class="meta" style="margin:0;">일반 인원(열람 전용)이거나 해당 인원 수정 권한이 없습니다. 상단 [권한 인증 / 로그인]을 이용해 주세요.</div>`
-              }
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function toggleEdit(id) {
-      openEditId = openEditId === id ? null : id;
-      renderRoster();
-    }
-
-    async function addMember() {
-      if (!canAddMember()) {
-        return alert("일반 인원은 인원을 추가할 수 없습니다. 상단 [권한 인증 / 로그인]에서 인증해 주세요.");
-      }
-      const nick = document.getElementById("nickInput").value.trim();
-      if (!nick) return alert("닉네임 또는 성명을 입력해 주세요.");
-
-      const role = document.getElementById("roleSelect").value;
-      const perm = document.getElementById("permSelect").value;
-      const post = document.getElementById("postInput").value.trim();
-      const unit = document.getElementById("unitInput").value.trim() || role;
-
-      const payload = {
-        nick,
-        rank: document.getElementById("rankInput").value.trim(),
-        unit,
-        role: encodeRoleMeta(role, perm, post),
-        week_p: Number(document.getElementById("weekPInput").value || 0),
-        min_p: Number(document.getElementById("minPInput").value || 0)
-      };
-
-      try {
-        await sbApi("roster", {
-          method: "POST",
-          body: JSON.stringify([payload])
-        });
-        ["nickInput", "rankInput", "unitInput", "postInput", "weekPInput", "minPInput"].forEach((id) => {
-          document.getElementById(id).value = "";
-        });
-        await loadRoster();
-        updateKpis();
-        setConnectionState("ok", "연결됨");
-      } catch (err) {
-        alert("인원 등록 실패: " + err.message);
-      }
-    }
-
-    async function saveMemberEdit(id) {
-      const target = rosterCache.find((m) => m.id === id);
-      if (!target || !canEditRoster(target)) {
-        return alert("현재 인증 상태로는 해당 인원을 수정할 수 없습니다.");
-      }
-
-      const nick = document.getElementById(`ed_nick_${id}`).value.trim();
-      if (!nick) return alert("닉네임/성명은 비워둘 수 없습니다.");
-
-      const role = document.getElementById(`ed_role_${id}`).value;
-      const perm = document.getElementById(`ed_perm_${id}`).value;
-      const post = document.getElementById(`ed_post_${id}`).value.trim();
-
-      const payload = {
-        nick,
-        rank: document.getElementById(`ed_rank_${id}`).value.trim(),
-        unit: document.getElementById(`ed_unit_${id}`).value.trim() || role,
-        role: encodeRoleMeta(role, perm, post),
-        week_p: Number(document.getElementById(`ed_weekp_${id}`).value || 0),
-        min_p: Number(document.getElementById(`ed_minp_${id}`).value || 0)
-      };
-
-      try {
-        await sbApi(`roster?id=eq.${id}`, {
-          method: "PATCH",
-          body: JSON.stringify(payload)
-        });
-        openEditId = null;
-        await loadRoster();
-        updateKpis();
-      } catch (err) {
-        alert("수정 실패: " + err.message);
-      }
-    }
-
-    async function changePoint(id, cur, delta) {
-      const target = rosterCache.find((m) => m.id === id);
-      if (!target || !canEditRoster(target)) {
-        return alert("현재 인증 상태로는 포인트를 수정할 수 없습니다.");
-      }
-      const next = Number(cur || 0) + Number(delta);
-      try {
-        await sbApi(`roster?id=eq.${id}`, {
-          method: "PATCH",
-          body: JSON.stringify({ week_p: next })
-        });
-        await loadRoster();
-        updateKpis();
-      } catch (err) {
-        alert("포인트 수정 실패: " + err.message);
-      }
-    }
-
-    async function deleteMember(id) {
-      if (!canDeleteRoster()) {
-        return alert("인원 삭제는 인증된 Admin 또는 Mod만 가능합니다.");
-      }
-      if (!confirm("해당 인원을 삭제할까요?")) return;
-      try {
-        await sbApi(`roster?id=eq.${id}`, {
-          method: "DELETE"
-        });
-        if (openEditId === id) openEditId = null;
-        await loadRoster();
-        updateKpis();
-      } catch (err) {
-        alert("인원 삭제 실패: " + err.message);
-      }
-    }
-
-    async function loadDocs() {
-      try {
-        const rows = await sbApi("docs?select=*&order=id.desc");
-        docsCache = Array.isArray(rows) ? rows : [];
-        document.getElementById("docsStatus").textContent = `총 ${docsCache.length}건 등록됨`;
-        renderDocs();
-        return true;
-      } catch (err) {
-        document.getElementById("docsStatus").textContent = "문서 불러오기 오류: " + (err.message || err);
-        renderDocs();
-        return false;
-      }
-    }
-
-    function renderDocs() {
-      const list = document.getElementById("docsList");
-      if (!list) return;
-      const deletable = canDeleteDoc();
-
-      if (!docsCache.length) {
-        list.innerHTML = `<div class="empty">등록된 문서가 없습니다.</div>`;
-        return;
-      }
-
-      list.innerHTML = docsCache.map((d) => `
-        <div class="item">
-          <div class="item-top">
-            <div>
-              <span class="person-name">${esc(d.title)}</span>
-              <span class="chip chip-perm">${esc(d.category || "문서")}</span>
-            </div>
-            <button class="btn btn-bad btn-sm" onclick="deleteDoc(${d.id})" ${deletable ? "" : "disabled"}>삭제</button>
-          </div>
-          <div class="doc-content">${esc(d.body)}</div>
-        </div>
-      `).join("");
-    }
-
-    async function addDoc() {
-      if (!canPostDoc()) {
-        return alert("일반 인원은 공문/교범을 올릴 수 없습니다. 상단 [권한 인증 / 로그인]을 이용해 주세요.");
-      }
-      const actor = `${currentSession.nick} (${currentSession.role})`;
-      const category = document.getElementById("docCategory").value;
-      const title = document.getElementById("docTitle").value.trim();
-      const rawBody = document.getElementById("docBody").value.trim();
-      if (!title || !rawBody) return alert("문서 제목과 본문을 모두 입력해 주세요.");
-
-      const body = rawBody.includes("[작성:") ? rawBody : `[작성: ${actor}]\n\n${rawBody}`;
-
-      try {
-        await sbApi("docs", {
-          method: "POST",
-          body: JSON.stringify([{ category, title, body }])
-        });
-        document.getElementById("docTitle").value = "";
-        document.getElementById("docBody").value = "";
-        await loadDocs();
-        updateKpis();
-      } catch (err) {
-        alert("문서 등록 실패: " + err.message);
-      }
-    }
-
-    async function deleteDoc(id) {
-      if (!canDeleteDoc()) {
-        return alert("문서 삭제는 인증된 Admin 또는 Mod만 가능합니다.");
-      }
-      if (!confirm("이 문서를 삭제할까요?")) return;
-      try {
-        await sbApi(`docs?id=eq.${id}`, {
-          method: "DELETE"
-        });
-        await loadDocs();
-        updateKpis();
-      } catch (err) {
-        alert("문서 삭제 실패: " + err.message);
-      }
-    }
-
-    function esc(v) {
-      return String(v ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    initPortal();
-  </script>
-</body>
-</html>
+            <label>역할 / 권한</
