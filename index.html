@@ -452,6 +452,7 @@
           <span id="sessionBadge" class="perm-pill">일반 인원 (열람 전용)</span>
         </div>
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn btn-sub btn-sm" onclick="initPortal()">새로고침</button>
           <button class="btn btn-sub btn-sm" onclick="toggleAuthBox()">권한 인증 / 로그인</button>
           <button id="logoutBtn" class="btn btn-bad btn-sm" onclick="lockToViewer()" style="display:none;">열람 모드로 잠금</button>
         </div>
@@ -493,15 +494,15 @@
       <div class="kpi-row">
         <div class="kpi">
           <div class="kpi-label">등록 인원</div>
-          <div id="kpiRoster" class="kpi-val">-</div>
+          <div id="kpiRoster" class="kpi-val">0명</div>
         </div>
         <div class="kpi">
           <div class="kpi-label">기준 충족</div>
-          <div id="kpiPass" class="kpi-val">-</div>
+          <div id="kpiPass" class="kpi-val">0 / 0명</div>
         </div>
         <div class="kpi">
           <div class="kpi-label">보관 문서</div>
-          <div id="kpiDocs" class="kpi-val">-</div>
+          <div id="kpiDocs" class="kpi-val">0건</div>
         </div>
       </div>
     </header>
@@ -584,7 +585,7 @@
             <input id="searchInput" placeholder="이름·계급·권한 검색" oninput="renderRoster()" style="max-width:200px;" />
           </div>
         </div>
-        <div id="rosterStatus" class="meta">인원 목록을 불러오는 중...</div>
+        <div id="rosterStatus" class="meta">대기 중...</div>
         <div id="rosterList"></div>
       </div>
     </section>
@@ -619,7 +620,7 @@
         <div class="card-head">
           <h2 class="card-title">등록된 교범 · 공문</h2>
         </div>
-        <div id="docsStatus" class="meta">문서 목록을 불러오는 중...</div>
+        <div id="docsStatus" class="meta">대기 중...</div>
         <div id="docsList"></div>
       </div>
     </section>
@@ -659,6 +660,10 @@
       role: "일반"
     };
 
+    let rosterCache = [];
+    let docsCache = [];
+    let openEditId = null;
+
     function parseRoleMeta(rawRole, unitFallback) {
       const parts = String(rawRole || "").split("|").map((s) => s.trim());
       let role = ROLES.includes(parts[0]) ? parts[0] : (ROLES.find((r) => String(unitFallback || "").includes(r)) || "국군본부");
@@ -668,7 +673,7 @@
     }
 
     function encodeRoleMeta(role, perm, post) {
-      return `${role || "국군본부"} | ${perm || "일반"} | ${post || ""}`;
+      return `${role || "국군본부"} | ${perm \vert{}\vert{} "일반"} \vert{} ${post || ""}`;
     }
 
     function toggleAuthBox(forceState) {
@@ -693,165 +698,33 @@
         : "";
 
       if (requiredCode && code !== requiredCode) {
-        return alert(`${requestedRole} 인증 코드가 일치하지 않습니다.`);
-      }
+        return alert(`${requestedRole} 인증 코드가 일치하지 않습니다.`); }  currentSession = { verified: true, nick, role: requestedRole };  document.getElementById("loginCodeInput").value = ""; toggleAuthBox(false); applySessionUi(); renderRoster(); renderDocs(); alert(`${nick} (${requestedRole}) 인증이 완료되었습니다.`); }  function lockToViewer() { currentSession = { verified: false, nick: "", role: "일반" }; applySessionUi(); renderRoster(); renderDocs(); }  function canAddMember() { return currentSession.verified && currentSession.role !== "일반"; }  function canEditRoster(member) { if (!currentSession.verified \vert{}\vert{} currentSession.role === "일반") return false; const actor = currentSession.role; if (actor === "Admin" \vert{}\vert{} actor === "Mod") return true; const meta = parseRoleMeta(member?.role, member?.unit); if (["국군본부", "연방작전사령부", "총무력부", "안보원수실"].includes(actor)) return true; return actor === meta.role; }  function canDeleteRoster() { return currentSession.verified && (currentSession.role === "Admin" \vert{}\vert{} currentSession.role === "Mod"); }  function canPostDoc() { return currentSession.verified && currentSession.role !== "일반"; }  function canDeleteDoc() { return currentSession.verified && (currentSession.role === "Admin" \vert{}\vert{} currentSession.role === "Mod"); }  function applySessionUi() { const badge = document.getElementById("sessionBadge"); const logoutBtn = document.getElementById("logoutBtn"); const addMemberBtn = document.getElementById("addMemberBtn"); const addDocBtn = document.getElementById("addDocBtn");  if (!currentSession.verified \vert{}\vert{} currentSession.role === "일반") { badge.className = "perm-pill"; badge.textContent = "일반 인원 (열람 전용 · 잠금)"; logoutBtn.style.display = "none"; addMemberBtn.disabled = true; addDocBtn.disabled = true; } else { badge.className = "perm-pill elevated"; badge.textContent = `${currentSession.nick} · ${currentSession.role} 인증됨`; logoutBtn.style.display = "inline-flex"; addMemberBtn.disabled = false; addDocBtn.disabled = false; } }  function setConnectionState(mode, label) { const badge = document.getElementById("connBadge"); const text = document.getElementById("connText"); if (!badge \vert{}\vert{} !text) return; badge.className = "status-badge" + (mode === "ok" ? " ok" : mode === "err" ? " err" : ""); text.textContent = label; }  function updateKpis() { const total = rosterCache.length; const passed = rosterCache.filter((m) => { const w = Number(m.week_p \vert{}\vert{} 0); const min = Number(m.min_p \vert{}\vert{} 0); return min > 0 ? w >= min : true; }).length;  document.getElementById("kpiRoster").textContent = `${total}명`;
+      document.getElementById("kpiPass").textContent = `${passed} /${total}명`;
+      document.getElementById("kpiDocs").textContent = `${docsCache.length}건`; }  async function sbApi(path, options = {}) { const controller = new AbortController(); const timer = setTimeout(() => controller.abort(), 7000);  try { const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, { ...options, signal: controller.signal, headers: { "apikey": SUPABASE_KEY, "Authorization": `Bearer ${SUPABASE_KEY}`,
+            "Content-Type": "application/json",
+            "Prefer": options.prefer || "return=representation",
+            ...(options.headers || {})
+          }
+        });
 
-      currentSession = {
-        verified: true,
-        nick,
-        role: requestedRole
-      };
-
-      document.getElementById("loginCodeInput").value = "";
-      toggleAuthBox(false);
-      applySessionUi();
-      renderRoster();
-      renderDocs();
-      alert(`${nick} (${requestedRole}) 인증이 완료되었습니다.`);
-    }
-
-    function lockToViewer() {
-      currentSession = {
-        verified: false,
-        nick: "",
-        role: "일반"
-      };
-      applySessionUi();
-      renderRoster();
-      renderDocs();
-    }
-
-    function canAddMember() {
-      return currentSession.verified && currentSession.role !== "일반";
-    }
-
-    function canEditRoster(member) {
-      if (!currentSession.verified || currentSession.role === "일반") return false;
-      const actor = currentSession.role;
-      if (actor === "Admin" || actor === "Mod") return true;
-      const meta = parseRoleMeta(member?.role, member?.unit);
-      if (["국군본부", "연방작전사령부", "총무력부", "안보원수실"].includes(actor)) return true;
-      return actor === meta.role;
-    }
-
-    function canDeleteRoster() {
-      return currentSession.verified && (currentSession.role === "Admin" || currentSession.role === "Mod");
-    }
-
-    function canPostDoc() {
-      return currentSession.verified && currentSession.role !== "일반";
-    }
-
-    function canDeleteDoc() {
-      return currentSession.verified && (currentSession.role === "Admin" || currentSession.role === "Mod");
-    }
-
-    function applySessionUi() {
-      const badge = document.getElementById("sessionBadge");
-      const logoutBtn = document.getElementById("logoutBtn");
-      const addMemberBtn = document.getElementById("addMemberBtn");
-      const addDocBtn = document.getElementById("addDocBtn");
-
-      if (!currentSession.verified || currentSession.role === "일반") {
-        badge.className = "perm-pill";
-        badge.textContent = "일반 인원 (열람 전용 · 잠금)";
-        logoutBtn.style.display = "none";
-        addMemberBtn.disabled = true;
-        addDocBtn.disabled = true;
-      } else {
-        badge.className = "perm-pill elevated";
-        badge.textContent = `${currentSession.nick} · ${currentSession.role} 인증됨`;
-        logoutBtn.style.display = "inline-flex";
-        addMemberBtn.disabled = false;
-        addDocBtn.disabled = false;
-      }
-    }
-
-    let rosterCache = [];
-    let docsCache = [];
-    let openEditId = null;
-
-    function setConnectionState(mode, label) {
-      const badge = document.getElementById("connBadge");
-      const text = document.getElementById("connText");
-      if (!badge || !text) return;
-      badge.className = "status-badge" + (mode === "ok" ? " ok" : mode === "err" ? " err" : "");
-      text.textContent = label;
-    }
-
-    function updateKpis() {
-      const total = rosterCache.length;
-      const passed = rosterCache.filter((m) => {
-        const w = Number(m.week_p || 0);
-        const min = Number(m.min_p || 0);
-        return min > 0 ? w >= min : true;
-      }).length;
-
-      document.getElementById("kpiRoster").textContent = `${total}명`;
-      document.getElementById("kpiPass").textContent = `${passed} / ${total}명`;
-      document.getElementById("kpiDocs").textContent = `${docsCache.length}건`;
-    }
-
-    async function sbApi(path, options = {}) {
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
-        ...options,
-        headers: {
-          "apikey": SUPABASE_KEY,
-          "Authorization": `Bearer ${SUPABASE_KEY}`,
-          "Content-Type": "application/json",
-          "Prefer": options.prefer || "return=representation",
-          ...(options.headers || {})
+        const raw = await res.text();
+        let parsed = null;
+        try {
+          parsed = raw ? JSON.parse(raw) : null;
+        } catch {
+          parsed = raw;
         }
-      });
 
-      const raw = await res.text();
-      let parsed = null;
-      try {
-        parsed = raw ? JSON.parse(raw) : null;
-      } catch {
-        parsed = raw;
-      }
-
-      if (!res.ok) {
-        const msg = typeof parsed === "object" && parsed && parsed.message
-          ? parsed.message
-          : (raw || `HTTP ${res.status}`);
-        throw new Error(msg);
-      }
-      return parsed;
-    }
-
-    document.querySelectorAll(".tab-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
-        document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
-        btn.classList.add("active");
-        document.getElementById(btn.dataset.panel).classList.add("active");
-      });
-    });
-
-    async function initPortal() {
-      applySessionUi();
-      setConnectionState("idle", "연결 확인 중...");
-      try {
-        await Promise.all([loadRoster(), loadDocs()]);
-        updateKpis();
-        setConnectionState("ok", "연결됨");
-      } catch (err) {
-        setConnectionState("err", "연결 오류");
-      }
-    }
-
-    async function loadRoster() {
-      try {
-        const rows = await sbApi("roster?select=*&order=id.asc");
-        rosterCache = Array.isArray(rows) ? rows : [];
-        document.getElementById("rosterStatus").textContent = `총 ${rosterCache.length}명 등록됨`;
-        updateKpis();
+        if (!res.ok) {
+          const msg = typeof parsed === "object" && parsed && parsed.message
+            ? parsed.message
+            : (raw || `HTTP ${res.status}`); throw new Error(msg); } return parsed; } catch (err) { if (err && err.name === "AbortError") { throw new Error("응답 시간 초과 (네트워크 또는 DB 응답 지연)"); } throw err; } finally { clearTimeout(timer); } }  document.querySelectorAll(".tab-btn").forEach((btn) => { btn.addEventListener("click", () => { document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active")); document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active")); btn.classList.add("active"); document.getElementById(btn.dataset.panel).classList.add("active"); }); });  async function initPortal() { applySessionUi(); setConnectionState("idle", "연결 확인 중...");  const [rosterOk, docsOk] = await Promise.all([loadRoster(), loadDocs()]); updateKpis();  if (rosterOk && docsOk) { setConnectionState("ok", "연결됨"); } else if (rosterOk \vert{}\vert{} docsOk) { setConnectionState("ok", "부분 연결됨"); } else { setConnectionState("err", "연결 실패"); } }  async function loadRoster() { try { const rows = await sbApi("roster?select=*&order=id.asc"); rosterCache = Array.isArray(rows) ? rows : []; document.getElementById("rosterStatus").textContent = `총 ${rosterCache.length}명 등록됨`;
         renderRoster();
+        return true;
       } catch (err) {
-        document.getElementById("rosterStatus").textContent = "인원 불러오기 오류: " + err.message;
-        throw err;
+        document.getElementById("rosterStatus").textContent = "인원 불러오기 오류: " + (err.message || err);
+        renderRoster();
+        return false;
       }
     }
 
@@ -892,7 +765,7 @@
                 <span class="chip chip-role">${esc(meta.role)}</span>
                 <span class="chip chip-perm">${esc(meta.perm)}</span>
                 <div class="person-sub">
-                  ${esc(m.unit || "소속 미지정")}${meta.post ? " · " + esc(meta.post) : ""}
+                  ${esc(m.unit \vert{}\vert{} "소속 미지정")}${meta.post ? " · " + esc(meta.post) : ""}
                 </div>
               </div>
               <div class="pt-box">
@@ -905,62 +778,4 @@
 
             <div class="item-actions">
               <button class="btn btn-ok btn-sm" onclick="changePoint(${m.id}, ${weekP}, 1)" ${editable ? "" : "disabled"}>+1점</button>
-              <button class="btn btn-ok btn-sm" onclick="changePoint(${m.id}, ${weekP}, 5)" ${editable ? "" : "disabled"}>+5점</button>
-              <button class="btn btn-sub btn-sm" onclick="changePoint(${m.id}, ${weekP}, -1)" ${editable ? "" : "disabled"}>-1점</button>
-              <button class="btn btn-sub btn-sm" onclick="toggleEdit(${m.id})">${isOpen ? "닫기" : "역할·정보 수정"}</button>
-              <button class="btn btn-bad btn-sm" onclick="deleteMember(${m.id})" ${deletable ? "" : "disabled"}>삭제</button>
-            </div>
-
-            <div id="editDrawer_${m.id}" class="edit-drawer ${isOpen ? "open" : ""}">
-              <div class="grid grid-3" style="margin-bottom:8px;">
-                <div>
-                  <label class="field-label">닉네임 / 성명</label>
-                  <input id="ed_nick_${m.id}" value="${esc(m.nick)}" ${editable ? "" : "disabled"} />
-                </div>
-                <div>
-                  <label class="field-label">계급</label>
-                  <input id="ed_rank_${m.id}" value="${esc(m.rank || "")}" ${editable ? "" : "disabled"} />
-                </div>
-                <div>
-                  <label class="field-label">소속 / 부대</label>
-                  <input id="ed_unit_${m.id}" value="${esc(m.unit || "")}" ${editable ? "" : "disabled"} />
-                </div>
-                <div>
-                  <label class="field-label">역할</label>
-                  <select id="ed_role_${m.id}" ${editable ? "" : "disabled"}>
-                    ${ROLES.map((r) => `<option value="${r}" ${meta.role === r ? "selected" : ""}>${r}</option>`).join("")}
-                  </select>
-                </div>
-                <div>
-                  <label class="field-label">권한</label>
-                  <select id="ed_perm_${m.id}" ${editable ? "" : "disabled"}>
-                    ${PERMS.map((p) => `<option value="${p}" ${meta.perm === p ? "selected" : ""}>${p}</option>`).join("")}
-                  </select>
-                </div>
-                <div>
-                  <label class="field-label">보직 / 세부 임무</label>
-                  <input id="ed_post_${m.id}" value="${esc(meta.post || "")}" ${editable ? "" : "disabled"} />
-                </div>
-                <div>
-                  <label class="field-label">주간 포인트</label>
-                  <input id="ed_weekp_${m.id}" type="number" step="0.5" value="${weekP}" ${editable ? "" : "disabled"} />
-                </div>
-                <div>
-                  <label class="field-label">기준 포인트</label>
-                  <input id="ed_minp_${m.id}" type="number" step="0.5" value="${minP}" ${editable ? "" : "disabled"} />
-                </div>
-              </div>
-              ${
-                editable
-                  ? `<button class="btn btn-sm" onclick="saveMemberEdit(${m.id})">변경사항 저장</button>`
-                  : `<div class="meta" style="margin:0;">일반 인원(열람 전용)이거나 해당 인원 수정 권한이 없습니다. 상단 [권한 인증 / 로그인]을 이용해 주세요.</div>`
-              }
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function toggleEdit(id) {
-      openEditId = openEditId === id ? null : id;
-      renderRoster();
+              <button class
