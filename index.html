@@ -459,7 +459,7 @@
 
       <div id="authBox" class="auth-box">
         <div style="font-weight:700; font-size:0.9rem; margin-bottom:8px;">역할 및 관리자 인증</div>
-        <div class="grid grid-3" style="margin-bottom:8px;">
+        <div class="grid grid-3" style="margin-bottom:10px;">
           <div>
             <label class="field-label">접속자 닉네임 / 성명 *</label>
             <input id="loginNickInput" placeholder="예: sunwoo_5567" />
@@ -480,12 +480,9 @@
             </select>
           </div>
           <div>
-            <label class="field-label">인증 코드 (사령부는 비워도 됨)</label>
+            <label class="field-label">인증 코드</label>
             <input id="loginCodeInput" type="password" placeholder="인증 코드 입력" />
           </div>
-        </div>
-        <div class="meta" style="margin-bottom:10px;">
-          코드 설정됨 · Admin: <code>2663</code> · Mod: <code>2612</code> · 총무력부: <code>9090</code> · 국군본부: <code>1303</code> · 합동특수전군단: <code>0707</code> · 주둔군단: <code>0001</code> · 1사단: <code>1111</code> · 5사단: <code>0556</code> · 사령부: <code>없음</code>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button class="btn btn-sm" onclick="verifyLogin()">인증 후 권한 적용</button>
@@ -632,7 +629,6 @@
     const SUPABASE_URL = "https://pruhxetkfojxhqhrclry.supabase.co";
     const SUPABASE_KEY = "sb_publishable__cStAHBk_CcRUcOASHLHHA_AOzqikTd";
 
-    // 역할 및 권한별 개별 인증 코드
     const ACCESS_CODES = {
       Admin: "2663",
       Mod: "2612",
@@ -657,7 +653,6 @@
     ];
     const PERMS = ["일반", "Mod", "Admin"];
 
-    // 기본 접속은 무조건 "일반" (열람 전용)으로 잠금
     let currentSession = {
       verified: false,
       nick: "",
@@ -969,197 +964,3 @@
     function toggleEdit(id) {
       openEditId = openEditId === id ? null : id;
       renderRoster();
-    }
-
-    async function addMember() {
-      if (!canAddMember()) {
-        return alert("일반 인원은 인원을 추가할 수 없습니다. 상단 [권한 인증 / 로그인]에서 인증해 주세요.");
-      }
-      const nick = document.getElementById("nickInput").value.trim();
-      if (!nick) return alert("닉네임 또는 성명을 입력해 주세요.");
-
-      const role = document.getElementById("roleSelect").value;
-      const perm = document.getElementById("permSelect").value;
-      const post = document.getElementById("postInput").value.trim();
-      const unit = document.getElementById("unitInput").value.trim() || role;
-
-      const payload = {
-        nick,
-        rank: document.getElementById("rankInput").value.trim(),
-        unit,
-        role: encodeRoleMeta(role, perm, post),
-        week_p: Number(document.getElementById("weekPInput").value || 0),
-        min_p: Number(document.getElementById("minPInput").value || 0)
-      };
-
-      try {
-        await sbApi("roster", {
-          method: "POST",
-          body: JSON.stringify([payload])
-        });
-        ["nickInput", "rankInput", "unitInput", "postInput", "weekPInput", "minPInput"].forEach((id) => {
-          document.getElementById(id).value = "";
-        });
-        await loadRoster();
-        setConnectionState("ok", "연결됨");
-      } catch (err) {
-        alert("인원 등록 실패: " + err.message);
-      }
-    }
-
-    async function saveMemberEdit(id) {
-      const target = rosterCache.find((m) => m.id === id);
-      if (!target || !canEditRoster(target)) {
-        return alert("현재 인증 상태로는 해당 인원을 수정할 수 없습니다.");
-      }
-
-      const nick = document.getElementById(`ed_nick_${id}`).value.trim();
-      if (!nick) return alert("닉네임/성명은 비워둘 수 없습니다.");
-
-      const role = document.getElementById(`ed_role_${id}`).value;
-      const perm = document.getElementById(`ed_perm_${id}`).value;
-      const post = document.getElementById(`ed_post_${id}`).value.trim();
-
-      const payload = {
-        nick,
-        rank: document.getElementById(`ed_rank_${id}`).value.trim(),
-        unit: document.getElementById(`ed_unit_${id}`).value.trim() || role,
-        role: encodeRoleMeta(role, perm, post),
-        week_p: Number(document.getElementById(`ed_weekp_${id}`).value || 0),
-        min_p: Number(document.getElementById(`ed_minp_${id}`).value || 0)
-      };
-
-      try {
-        await sbApi(`roster?id=eq.${id}`, {
-          method: "PATCH",
-          body: JSON.stringify(payload)
-        });
-        openEditId = null;
-        await loadRoster();
-      } catch (err) {
-        alert("수정 실패: " + err.message);
-      }
-    }
-
-    async function changePoint(id, cur, delta) {
-      const target = rosterCache.find((m) => m.id === id);
-      if (!target || !canEditRoster(target)) {
-        return alert("현재 인증 상태로는 포인트를 수정할 수 없습니다.");
-      }
-      const next = Number(cur || 0) + Number(delta);
-      try {
-        await sbApi(`roster?id=eq.${id}`, {
-          method: "PATCH",
-          body: JSON.stringify({ week_p: next })
-        });
-        await loadRoster();
-      } catch (err) {
-        alert("포인트 수정 실패: " + err.message);
-      }
-    }
-
-    async function deleteMember(id) {
-      if (!canDeleteRoster()) {
-        return alert("인원 삭제는 인증된 Admin 또는 Mod만 가능합니다.");
-      }
-      if (!confirm("해당 인원을 삭제할까요?")) return;
-      try {
-        await sbApi(`roster?id=eq.${id}`, {
-          method: "DELETE"
-        });
-        if (openEditId === id) openEditId = null;
-        await loadRoster();
-      } catch (err) {
-        alert("인원 삭제 실패: " + err.message);
-      }
-    }
-
-    async function loadDocs() {
-      try {
-        const rows = await sbApi("docs?select=*&order=id.desc");
-        docsCache = Array.isArray(rows) ? rows : [];
-        document.getElementById("docsStatus").textContent = `총 ${docsCache.length}건 등록됨`;
-        updateKpis();
-        renderDocs();
-      } catch (err) {
-        document.getElementById("docsStatus").textContent = "문서 불러오기 오류: " + err.message;
-        throw err;
-      }
-    }
-
-    function renderDocs() {
-      const list = document.getElementById("docsList");
-      if (!list) return;
-      const deletable = canDeleteDoc();
-
-      if (!docsCache.length) {
-        list.innerHTML = `<div class="empty">등록된 문서가 없습니다.</div>`;
-        return;
-      }
-
-      list.innerHTML = docsCache.map((d) => `
-        <div class="item">
-          <div class="item-top">
-            <div>
-              <span class="person-name">${esc(d.title)}</span>
-              <span class="chip chip-perm">${esc(d.category || "문서")}</span>
-            </div>
-            <button class="btn btn-bad btn-sm" onclick="deleteDoc(${d.id})" ${deletable ? "" : "disabled"}>삭제</button>
-          </div>
-          <div class="doc-content">${esc(d.body)}</div>
-        </div>
-      `).join("");
-    }
-
-    async function addDoc() {
-      if (!canPostDoc()) {
-        return alert("일반 인원은 공문/교범을 올릴 수 없습니다. 상단 [권한 인증 / 로그인]을 이용해 주세요.");
-      }
-      const actor = `${currentSession.nick} (${currentSession.role})`;
-      const category = document.getElementById("docCategory").value;
-      const title = document.getElementById("docTitle").value.trim();
-      const rawBody = document.getElementById("docBody").value.trim();
-      if (!title || !rawBody) return alert("문서 제목과 본문을 모두 입력해 주세요.");
-
-      const body = rawBody.includes("[작성:") ? rawBody : `[작성: ${actor}]\n\n${rawBody}`;
-
-      try {
-        await sbApi("docs", {
-          method: "POST",
-          body: JSON.stringify([{ category, title, body }])
-        });
-        document.getElementById("docTitle").value = "";
-        document.getElementById("docBody").value = "";
-        await loadDocs();
-      } catch (err) {
-        alert("문서 등록 실패: " + err.message);
-      }
-    }
-
-    async function deleteDoc(id) {
-      if (!canDeleteDoc()) {
-        return alert("문서 삭제는 인증된 Admin 또는 Mod만 가능합니다.");
-      }
-      if (!confirm("이 문서를 삭제할까요?")) return;
-      try {
-        await sbApi(`docs?id=eq.${id}`, {
-          method: "DELETE"
-        });
-        await loadDocs();
-      } catch (err) {
-        alert("문서 삭제 실패: " + err.message);
-      }
-    }
-
-    function esc(v) {
-      return String(v ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    initPortal();
-  </script>
-</body>
-</html>
