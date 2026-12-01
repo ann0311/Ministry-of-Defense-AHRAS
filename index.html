@@ -359,6 +359,26 @@
 
     .item-detail.open { display: block; }
 
+    .member-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+      padding-top: 9px;
+      border-top: 1px solid var(--line);
+    }
+
+    .drawer {
+      display: none;
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 10px;
+      background: var(--panel-3);
+      border: 1px solid var(--line-hi);
+    }
+
+    .drawer.open { display: block; }
+
     .cal-head {
       display: flex;
       justify-content: space-between;
@@ -478,7 +498,7 @@
           </div>
           <div>
             <h1 class="main-title">총무력부 인사정보체계 || Ministry of Defense AHRAS</h1>
-            <div class="sub">통합 행정 · 공지 · 일정 · 요청 · 보고서 · 결재/관리 · 인사 프로필</div>
+            <div class="sub">통합 행정 · 공지 · 일정 · 요청 · 보고서 · 관리패널 · 인사 프로필</div>
           </div>
         </div>
         <div id="connBadge" class="conn-badge">
@@ -757,21 +777,107 @@
       </div>
     </section>
 
+    <!-- 6. 관리패널 탭 (Mod+ 접근 제한 + 보고서 관리 + 요청 관리 + 인원 관리) -->
     <section id="pageAdmin" class="page">
-      <div class="card">
-        <div class="card-head">
-          <h2 class="card-title">보고서 관리</h2>
-          <span class="meta">인가 시 [인가] 버튼 · 처리 시 처리 담당자가 [처리] 버튼 클릭</span>
+      <div id="adminLockedNotice" class="card">
+        <div class="empty-msg">
+          관리패널은 접근이 제한되어 있습니다. 상단 <strong>[권한 인증]</strong>에서 관리자/지휘 권한으로 인증해 주세요.
         </div>
-        <div id="adminReportList"></div>
       </div>
 
-      <div class="card">
-        <div class="card-head">
-          <h2 class="card-title">요청 관리</h2>
-          <span class="meta">인가 시 [인가] 버튼 · 처리 시 처리 담당자가 [처리] 버튼 클릭</span>
+      <div id="adminUnlockedBody" style="display:none;">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">보고서 관리</h2>
+            <span class="meta">인가 시 [인가] 버튼 · 처리 시 처리 담당자가 [처리] 버튼 클릭</span>
+          </div>
+          <div id="adminReportList"></div>
         </div>
-        <div id="adminRequestList"></div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">요청 관리</h2>
+            <span class="meta">인가 시 [인가] 버튼 · 처리 시 처리 담당자가 [처리] 버튼 클릭</span>
+          </div>
+          <div id="adminRequestList"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">인원 관리 (인원 및 역할·권한 등록)</h2>
+          </div>
+          <div class="grid grid-3">
+            <div>
+              <label>닉네임 / 성명 *</label>
+              <input id="inNick" placeholder="예: sunwoo_5567" />
+            </div>
+            <div>
+              <label>계급</label>
+              <input id="inRank" placeholder="예: 대장, 소위, 병장" />
+            </div>
+            <div>
+              <label>소속</label>
+              <input id="inUnit" placeholder="예: 국군본부" />
+            </div>
+            <div>
+              <label>역할</label>
+              <select id="inRole">
+                <option value="국군본부">국군본부</option>
+                <option value="연방작전사령부">연방작전사령부</option>
+                <option value="합동특수전군단">합동특수전군단</option>
+                <option value="주둔군단">주둔군단</option>
+                <option value="5사단">5사단</option>
+                <option value="1사단">1사단</option>
+                <option value="총무력부">총무력부</option>
+                <option value="안보원수실">안보원수실</option>
+              </select>
+            </div>
+            <div>
+              <label>권한</label>
+              <select id="inPerm">
+                <option value="일반">일반</option>
+                <option value="Mod">Mod</option>
+                <option value="Admin">Admin</option>
+              </select>
+            </div>
+            <div>
+              <label>보직</label>
+              <input id="inPost" placeholder="예: 국군참모총장" />
+            </div>
+            <div>
+              <label>주간 포인트</label>
+              <input id="inWeekP" type="number" step="0.5" placeholder="0" />
+            </div>
+            <div>
+              <label>기준 포인트</label>
+              <input id="inMinP" type="number" step="0.5" placeholder="0" />
+            </div>
+          </div>
+          <button id="btnAddMember" class="btn" onclick="addMember()">인원 추가</button>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">인원 관리 현황</h2>
+            <div class="toolbar">
+              <select id="filterRole" onchange="renderRosterAdmin()" style="width:auto;">
+                <option value="">전체 역할</option>
+                <option value="국군본부">국군본부</option>
+                <option value="연방작전사령부">연방작전사령부</option>
+                <option value="합동특수전군단">합동특수전군단</option>
+                <option value="주둔군단">주둔군단</option>
+                <option value="5사단">5사단</option>
+                <option value="1사단">1사단</option>
+                <option value="총무력부">총무력부</option>
+                <option value="안보원수실">안보원수실</option>
+              </select>
+              <button id="btnOnlyDeficit" class="btn btn-ghost btn-sm" onclick="toggleDeficitFilter()">미달만 보기</button>
+              <input id="searchRoster" placeholder="검색" oninput="renderRosterAdmin()" style="width:140px;" />
+            </div>
+          </div>
+          <div id="rosterMsg" class="meta" style="margin-bottom:8px;">대기 중</div>
+          <div id="rosterAdminList"></div>
+        </div>
       </div>
     </section>
 
@@ -827,6 +933,9 @@
       "Admin", "Mod", "총무력부", "국군본부", "연방작전사령부", "합동특수전군단", "주둔군단", "1사단", "5사단", "안보원수실"
     ]);
 
+    const ROLES = ["국군본부", "연방작전사령부", "합동특수전군단", "주둔군단", "5사단", "1사단", "총무력부", "안보원수실"];
+    const PERMS = ["일반", "Mod", "Admin"];
+
     const todayStr = () => new Date().toISOString().slice(0, 10);
 
     let session = { ok: false, nick: "", role: "일반" };
@@ -837,6 +946,8 @@
     let reqSub = "인사·행정 요청";
     let repSub = "근무";
     let openCards = new Set();
+    let editingMemberId = null;
+    let onlyDeficit = false;
 
     let calYear = new Date().getFullYear();
     let calMonth = new Date().getMonth();
@@ -856,6 +967,10 @@
 
     function canModPlus() {
       return session.ok && MOD_PLUS_ROLES.has(session.role);
+    }
+
+    function canDeleteMember() {
+      return session.ok && (session.role === "Admin" || session.role === "Mod");
     }
 
     function toggleAuth(force) {
@@ -882,6 +997,12 @@
 
     function lockSession() {
       session = { ok: false, nick: "", role: "일반" };
+      editingMemberId = null;
+      const activeTab = document.querySelector(".main-tab.active");
+      if (activeTab && activeTab.dataset.page === "pageAdmin") {
+        openPage("pageHome");
+        return;
+      }
       syncAuthPill();
       renderAllViews();
     }
@@ -976,6 +1097,18 @@
       return "AHRAS_DOC::" + JSON.stringify(payload);
     }
 
+    function parseRoleMeta(raw, unit) {
+      const p = String(raw || "").split("|").map((x) => x.trim());
+      const role = ROLES.includes(p[0]) ? p[0] : (ROLES.find((r) => String(unit || "").includes(r)) || "국군본부");
+      const perm = PERMS.includes(p[1]) ? p[1] : "일반";
+      const post = p.length >= 3 ? p.slice(2).join(" | ") : (p[0] && !ROLES.includes(p[0]) ? p[0] : "");
+      return { role, perm, post };
+    }
+
+    function packRoleMeta(role, perm, post) {
+      return `${role || "국군본부"} | ${perm || "일반"} | ${post || ""}`;
+    }
+
     function parseMemberExtra(m) {
       try {
         const obj = JSON.parse(String(m.unfulfilled || "{}"));
@@ -992,6 +1125,19 @@
       return JSON.stringify({ warn: Number(warn || 0), joinDate: joinDate || todayStr() });
     }
 
+    function isMemberDeficit(m) {
+      const w = Number(m.week_p || 0);
+      const min = Number(m.min_p || 0);
+      return min > 0 && w < min;
+    }
+
+    function toggleDeficitFilter() {
+      onlyDeficit = !onlyDeficit;
+      const btn = document.getElementById("btnOnlyDeficit");
+      if (btn) btn.className = onlyDeficit ? "btn btn-sm" : "btn btn-ghost btn-sm";
+      renderRosterAdmin();
+    }
+
     function toggleOpen(key) {
       if (openCards.has(key)) openCards.delete(key);
       else openCards.add(key);
@@ -999,6 +1145,11 @@
     }
 
     function openPage(pageId) {
+      if (pageId === "pageAdmin" && !canModPlus()) {
+        alert("관리패널은 인증된 관리자/지휘 권한만 접근할 수 있습니다.");
+        toggleAuth(true);
+        return;
+      }
       document.querySelectorAll(".main-tab").forEach((b) => b.classList.toggle("active", b.dataset.page === pageId));
       document.querySelectorAll(".page").forEach((p) => p.classList.toggle("active", p.id === pageId));
       renderAllViews();
@@ -1479,14 +1630,10 @@
     }
 
     async function setWorkflowFlag(id, flag) {
-      if (!canAuthWrite()) return alert("인증된 인원만 진행할 수 있습니다.");
+      if (!canModPlus()) return alert("관리패널 작업은 Mod 이상 권한만 가능합니다.");
       const raw = docsData.find((x) => String(x.id) === String(id));
       if (!raw) return;
       const cur = parseDoc(raw);
-
-      if (flag === "approve" && !canModPlus()) {
-        return alert("인가는 Mod 이상 권한만 누를 수 있습니다.");
-      }
 
       const nextApproved = flag === "approve" ? true : cur.approved;
       const nextProcessed = flag === "process" ? true : cur.processed;
@@ -1516,7 +1663,205 @@
       }
     }
 
+    async function addMember() {
+      if (!canModPlus()) return alert("관리패널 권한이 필요합니다.");
+      const nick = document.getElementById("inNick").value.trim();
+      if (!nick) return alert("닉네임을 입력해 주세요.");
+
+      const role = document.getElementById("inRole").value;
+      const perm = document.getElementById("inPerm").value;
+      const post = document.getElementById("inPost").value.trim();
+      const unit = document.getElementById("inUnit").value.trim() || role;
+
+      try {
+        await rest("roster", {
+          method: "POST",
+          body: JSON.stringify([{
+            nick,
+            rank: document.getElementById("inRank").value.trim(),
+            unit,
+            role: packRoleMeta(role, perm, post),
+            week_p: Number(document.getElementById("inWeekP").value || 0),
+            min_p: Number(document.getElementById("inMinP").value || 0),
+            unfulfilled: packMemberExtra(0, todayStr())
+          }])
+        });
+        ["inNick", "inRank", "inUnit", "inPost", "inWeekP", "inMinP"].forEach((id) => (document.getElementById(id).value = ""));
+        await reloadAll();
+      } catch (e) {
+        alert("인원 등록 실패: " + e.message);
+      }
+    }
+
+    function toggleMemberEdit(id) {
+      editingMemberId = editingMemberId === id ? null : id;
+      renderRosterAdmin();
+    }
+
+    async function modMemberPt(id, cur, diff) {
+      if (!canModPlus()) return alert("관리패널 권한이 필요합니다.");
+      try {
+        await rest(`roster?id=eq.${encodeURIComponent(id)}`, {
+          method: "PATCH",
+          body: JSON.stringify({ week_p: Number(cur || 0) + Number(diff) })
+        });
+        await reloadAll();
+      } catch (e) {
+        alert("포인트 수정 실패: " + e.message);
+      }
+    }
+
+    async function setDirectMemberPt(id, cur) {
+      if (!canModPlus()) return alert("관리패널 권한이 필요합니다.");
+      const val = prompt("새 주간 포인트를 입력하세요", String(cur ?? 0));
+      if (val === null) return;
+      const num = Number(val);
+      if (Number.isNaN(num)) return alert("숫자만 입력해 주세요.");
+      try {
+        await rest(`roster?id=eq.${encodeURIComponent(id)}`, {
+          method: "PATCH",
+          body: JSON.stringify({ week_p: num })
+        });
+        await reloadAll();
+      } catch (e) {
+        alert("포인트 수정 실패: " + e.message);
+      }
+    }
+
+    async function saveMemberEdit(id) {
+      if (!canModPlus()) return alert("관리패널 권한이 필요합니다.");
+      const raw = rosterData.find((x) => String(x.id) === String(id));
+      if (!raw) return;
+      const extra = parseMemberExtra(raw);
+      const nick = document.getElementById(`e_nick_${id}`).value.trim();
+      if (!nick) return alert("닉네임은 비워둘 수 없습니다.");
+
+      const role = document.getElementById(`e_role_${id}`).value;
+      const perm = document.getElementById(`e_perm_${id}`).value;
+      const post = document.getElementById(`e_post_${id}`).value.trim();
+
+      try {
+        await rest(`roster?id=eq.${encodeURIComponent(id)}`, {
+          method: "PATCH",
+          body: JSON.stringify({
+            nick,
+            rank: document.getElementById(`e_rank_${id}`).value.trim(),
+            unit: document.getElementById(`e_unit_${id}`).value.trim() || role,
+            role: packRoleMeta(role, perm, post),
+            week_p: Number(document.getElementById(`e_wp_${id}`).value || 0),
+            min_p: Number(document.getElementById(`e_mp_${id}`).value || 0),
+            unfulfilled: packMemberExtra(extra.warn, extra.joinDate)
+          })
+        });
+        editingMemberId = null;
+        await reloadAll();
+      } catch (e) {
+        alert("인원 수정 실패: " + e.message);
+      }
+    }
+
+    async function delMember(id) {
+      if (!canDeleteMember()) return alert("인원 삭제는 Admin 또는 Mod만 가능합니다.");
+      if (!confirm("이 인원을 삭제할까요?")) return;
+      try {
+        await rest(`roster?id=eq.${encodeURIComponent(id)}`, { method: "DELETE" });
+        if (String(editingMemberId) === String(id)) editingMemberId = null;
+        await reloadAll();
+      } catch (e) {
+        alert("인원 삭제 실패: " + e.message);
+      }
+    }
+
+    function renderRosterAdmin() {
+      const msgEl = document.getElementById("rosterMsg");
+      const listEl = document.getElementById("rosterAdminList");
+      if (!msgEl || !listEl) return;
+
+      msgEl.textContent = `총 ${rosterData.length}명`;
+      const q = (document.getElementById("searchRoster")?.value || "").trim().toLowerCase();
+      const rf = document.getElementById("filterRole")?.value || "";
+
+      const list = rosterData.filter((m) => {
+        const meta = parseRoleMeta(m.role, m.unit);
+        if (rf && meta.role !== rf) return false;
+        if (onlyDeficit && !isMemberDeficit(m)) return false;
+        if (!q) return true;
+        return [m.nick, m.rank, m.unit, meta.role, meta.perm, meta.post].some((v) => String(v || "").toLowerCase().includes(q));
+      });
+
+      if (!list.length) {
+        listEl.innerHTML = `<div class="empty-msg">표시할 인원이 없습니다.</div>`;
+        return;
+      }
+
+      const delOk = canDeleteMember();
+      listEl.innerHTML = list.map((m) => {
+        const meta = parseRoleMeta(m.role, m.unit);
+        const w = Number(m.week_p || 0);
+        const min = Number(m.min_p || 0);
+        const deficit = isMemberDeficit(m);
+        const st = min > 0 ? (deficit ? "미달" : "충족") : "일반";
+        const open = String(editingMemberId) === String(m.id);
+
+        return `
+          <div class="item-box">
+            <div class="item-head">
+              <div>
+                <strong>${esc(m.nick)}</strong>
+                <span class="chip chip-cyan">${esc(m.rank || "계급미상")}</span>
+                <span class="chip chip-gold">${esc(meta.role)}</span>
+                <span class="chip chip-purple">${esc(meta.perm)}</span>
+                <div class="meta" style="margin-top:2px;">${esc(m.unit || "-")}${meta.post ? " · " + esc(meta.post) : ""}</div>
+              </div>
+              <div style="text-align:right;">
+                <strong>${w}${min > 0 ? " / " + min : ""}점</strong>
+                <div><span class="chip ${deficit ? "chip-gold" : "chip-ok"}">${esc(st)}</span></div>
+              </div>
+            </div>
+
+            <div class="member-actions">
+              <button class="btn btn-ok btn-sm" onclick="modMemberPt(${m.id}, ${w}, 1)">+1점</button>
+              <button class="btn btn-ok btn-sm" onclick="modMemberPt(${m.id}, ${w}, 5)">+5점</button>
+              <button class="btn btn-ghost btn-sm" onclick="modMemberPt(${m.id}, ${w}, -1)">-1점</button>
+              <button class="btn btn-ghost btn-sm" onclick="setDirectMemberPt(${m.id}, ${w})">직접입력</button>
+              <button class="btn btn-ghost btn-sm" onclick="toggleMemberEdit(${m.id})">${open ? "닫기" : "역할·정보 수정"}</button>
+              <button class="btn btn-bad btn-sm" onclick="delMember(${m.id})" ${delOk ? "" : "disabled"}>삭제</button>
+            </div>
+
+            <div class="drawer ${open ? "open" : ""}">
+              <div class="grid grid-3">
+                <div><label>닉네임</label><input id="e_nick_${m.id}" value="${esc(m.nick)}" /></div>
+                <div><label>계급</label><input id="e_rank_${m.id}" value="${esc(m.rank || "")}" /></div>
+                <div><label>소속</label><input id="e_unit_${m.id}" value="${esc(m.unit || "")}" /></div>
+                <div>
+                  <label>역할</label>
+                  <select id="e_role_${m.id}">
+                    ${ROLES.map((r) => `<option value="${r}" ${meta.role === r ? "selected" : ""}>${r}</option>`).join("")}
+                  </select>
+                </div>
+                <div>
+                  <label>권한</label>
+                  <select id="e_perm_${m.id}">
+                    ${PERMS.map((p) => `<option value="${p}" ${meta.perm === p ? "selected" : ""}>${p}</option>`).join("")}
+                  </select>
+                </div>
+                <div><label>보직</label><input id="e_post_${m.id}" value="${esc(meta.post || "")}" /></div>
+                <div><label>주간 포인트</label><input id="e_wp_${m.id}" type="number" step="0.5" value="${w}" /></div>
+                <div><label>기준 포인트</label><input id="e_mp_${m.id}" type="number" step="0.5" value="${min}" /></div>
+              </div>
+              <button class="btn btn-sm" onclick="saveMemberEdit(${m.id})">변경사항 저장</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
     function renderAdminPanel() {
+      const allowed = canModPlus();
+      document.getElementById("adminLockedNotice").style.display = allowed ? "none" : "block";
+      document.getElementById("adminUnlockedBody").style.display = allowed ? "block" : "none";
+      if (!allowed) return;
+
       const repItems = docsData.map(parseDoc).filter((x) => x.kind === "보고서");
       const reqItems = docsData.map(parseDoc).filter((x) => x.kind === "요청");
 
@@ -1531,8 +1876,8 @@
               <div class="meta" style="margin-top:3px;">작성자: ${esc(x.author)} · 일자: ${esc(x.date)}</div>
             </div>
             <div class="toolbar">
-              <button class="btn btn-ok btn-sm" onclick="setWorkflowFlag(${x.id}, 'approve')" ${canModPlus() ? "" : "disabled"}>인가</button>
-              <button class="btn btn-sm" onclick="setWorkflowFlag(${x.id}, 'process')" ${canAuthWrite() ? "" : "disabled"}>처리</button>
+              <button class="btn btn-ok btn-sm" onclick="setWorkflowFlag(${x.id}, 'approve')">인가</button>
+              <button class="btn btn-sm" onclick="setWorkflowFlag(${x.id}, 'process')">처리</button>
             </div>
           </div>
         </div>
@@ -1545,6 +1890,8 @@
       document.getElementById("adminRequestList").innerHTML = reqItems.length
         ? reqItems.map(buildRow).join("")
         : `<div class="empty-msg">관리할 요청이 없습니다.</div>`;
+
+      renderRosterAdmin();
     }
 
     function syncProfileSelect() {
