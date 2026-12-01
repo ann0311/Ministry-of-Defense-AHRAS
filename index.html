@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AHRAS v1 · 통합 행정 포털</title>
+  <title>AHRAS v3 · 통합 행정 포털</title>
   <style>
     :root {
       --bg: #080b10;
@@ -45,6 +45,7 @@
       margin: 0 auto;
     }
 
+    /* 상단 지휘/행정 헤더 */
     .header {
       background: linear-gradient(155deg, rgba(22, 30, 45, 0.97), rgba(13, 18, 28, 0.97));
       border: 1px solid var(--line-hi);
@@ -181,6 +182,7 @@
     .stat-k { font-size: 0.72rem; color: var(--muted); }
     .stat-v { font-size: 1.06rem; font-weight: 800; margin-top: 2px; }
 
+    /* 탭 */
     .nav {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -209,6 +211,7 @@
     .view { display: none; }
     .view.active { display: block; }
 
+    /* 패널 */
     .card {
       background: var(--surface);
       border: 1px solid var(--line);
@@ -393,8 +396,8 @@
     <header class="header">
       <div class="header-top">
         <div>
-          <div class="tag-sys">AHRAS v1 · COMMAND &amp; ADMIN</div>
-          <h1 class="title">AHRAS v1 · 통합 행정 포털</h1>
+          <div class="tag-sys">AHRAS v3 · COMMAND &amp; ADMIN</div>
+          <h1 class="title">AHRAS v3 · 통합 행정 포털</h1>
           <div class="sub">인원명부 · 주간 포인트 · 역할/권한 제어 · 교범/공문함</div>
         </div>
         <div id="connPill" class="conn-pill">
