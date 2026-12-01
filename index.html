@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AHRAS v3 · 통합 행정 포털</title>
+  <title>AHRAS v1 · 통합 행정 포털</title>
   <style>
     :root {
       --bg: #080b10;
@@ -45,7 +45,6 @@
       margin: 0 auto;
     }
 
-    /* 상단 지휘/행정 헤더 */
     .header {
       background: linear-gradient(155deg, rgba(22, 30, 45, 0.97), rgba(13, 18, 28, 0.97));
       border: 1px solid var(--line-hi);
@@ -182,7 +181,6 @@
     .stat-k { font-size: 0.72rem; color: var(--muted); }
     .stat-v { font-size: 1.06rem; font-weight: 800; margin-top: 2px; }
 
-    /* 탭 */
     .nav {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -211,7 +209,6 @@
     .view { display: none; }
     .view.active { display: block; }
 
-    /* 패널 */
     .card {
       background: var(--surface);
       border: 1px solid var(--line);
@@ -396,8 +393,8 @@
     <header class="header">
       <div class="header-top">
         <div>
-          <div class="tag-sys">AHRAS v3 · COMMAND &amp; ADMIN</div>
-          <h1 class="title">AHRAS v3 · 통합 행정 포털</h1>
+          <div class="tag-sys">AHRAS v1 · COMMAND &amp; ADMIN</div>
+          <h1 class="title">AHRAS v1 · 통합 행정 포털</h1>
           <div class="sub">인원명부 · 주간 포인트 · 역할/권한 제어 · 교범/공문함</div>
         </div>
         <div id="connPill" class="conn-pill">
@@ -910,4 +907,157 @@
             unit,
             role: packMeta(role, perm, post),
             week_p: Number(document.getElementById("inWeekP").value || 0),
-            min_p: Number(
+            min_p: Number(document.getElementById("inMinP").value || 0)
+          }])
+        });
+        ["inNick", "inRank", "inUnit", "inPost", "inWeekP", "inMinP"].forEach((id) => (document.getElementById(id).value = ""));
+        await fetchRoster();
+        syncStats();
+      } catch (e) {
+        alert("등록 실패: " + e.message);
+      }
+    }
+
+    async function saveMember(id) {
+      const m = rosterData.find((x) => x.id === id);
+      if (!m || !canEditMember(m)) return alert("권한이 없습니다.");
+
+      const nick = document.getElementById(`e_nick_${id}`).value.trim();
+      if (!nick) return alert("닉네임은 비워둘 수 없습니다.");
+
+      const role = document.getElementById(`e_role_${id}`).value;
+      const perm = document.getElementById(`e_perm_${id}`).value;
+      const post = document.getElementById(`e_post_${id}`).value.trim();
+
+      try {
+        await rest(`roster?id=eq.${id}`, {
+          method: "PATCH",
+          body: JSON.stringify({
+            nick,
+            rank: document.getElementById(`e_rank_${id}`).value.trim(),
+            unit: document.getElementById(`e_unit_${id}`).value.trim() || role,
+            role: packMeta(role, perm, post),
+            week_p: Number(document.getElementById(`e_wp_${id}`).value || 0),
+            min_p: Number(document.getElementById(`e_mp_${id}`).value || 0)
+          })
+        });
+        editingId = null;
+        await fetchRoster();
+        syncStats();
+      } catch (e) {
+        alert("수정 실패: " + e.message);
+      }
+    }
+
+    async function modPt(id, cur, diff) {
+      const m = rosterData.find((x) => x.id === id);
+      if (!m || !canEditMember(m)) return alert("권한이 없습니다.");
+      try {
+        await rest(`roster?id=eq.${id}`, {
+          method: "PATCH",
+          body: JSON.stringify({ week_p: Number(cur || 0) + Number(diff) })
+        });
+        await fetchRoster();
+        syncStats();
+      } catch (e) {
+        alert("포인트 수정 실패: " + e.message);
+      }
+    }
+
+    async function delMember(id) {
+      if (!canDelete()) return alert("Admin 또는 Mod만 삭제할 수 있습니다.");
+      if (!confirm("삭제할까요?")) return;
+      try {
+        await rest(`roster?id=eq.${id}`, { method: "DELETE" });
+        if (editingId === id) editingId = null;
+        await fetchRoster();
+        syncStats();
+      } catch (e) {
+        alert("삭제 실패: " + e.message);
+      }
+    }
+
+    async function fetchDocs() {
+      try {
+        const rows = await rest("docs?select=*&order=id.desc");
+        docsData = Array.isArray(rows) ? rows : [];
+        document.getElementById("docsMsg").textContent = `총 ${docsData.length}건`;
+        renderDocs();
+        return true;
+      } catch (e) {
+        document.getElementById("docsMsg").textContent = "오류: " + e.message;
+        renderDocs();
+        return false;
+      }
+    }
+
+    function renderDocs() {
+      const el = document.getElementById("docsList");
+      const catFilter = document.getElementById("filterDocCat")?.value || "";
+      const del = canDelete();
+      const filtered = docsData.filter((d) => !catFilter || (d.category || "") === catFilter);
+
+      if (!filtered.length) {
+        el.innerHTML = `<div class="empty">표시할 문서가 없습니다.</div>`;
+        return;
+      }
+      el.innerHTML = filtered.map((d) => `
+        <div class="member-card">
+          <div class="member-top">
+            <div>
+              <span class="member-name">${esc(d.title)}</span>
+              <span class="chip chip-perm">${esc(d.category || "문서")}</span>
+            </div>
+            <button class="btn btn-bad btn-sm" onclick="delDoc(${d.id})" ${del ? "" : "disabled"}>삭제</button>
+          </div>
+          <div class="doc-body">${esc(d.body)}</div>
+        </div>
+      `).join("");
+    }
+
+    async function addDoc() {
+      if (!canWrite()) return alert("권한 인증이 필요합니다.");
+      const title = document.getElementById("docTitle").value.trim();
+      const raw = document.getElementById("docBody").value.trim();
+      const cat = document.getElementById("docCat").value;
+      if (!title || !raw) return alert("제목과 본문을 입력해 주세요.");
+
+      const body = raw.includes("[작성:") ? raw : `[작성: ${session.nick} (${session.role})]\n\n${raw}`;
+      try {
+        await rest("docs", {
+          method: "POST",
+          body: JSON.stringify([{ category: cat, title, body }])
+        });
+        document.getElementById("docTitle").value = "";
+        document.getElementById("docBody").value = "";
+        await fetchDocs();
+        syncStats();
+      } catch (e) {
+        alert("문서 등록 실패: " + e.message);
+      }
+    }
+
+    async function delDoc(id) {
+      if (!canDelete()) return alert("Admin 또는 Mod만 삭제할 수 있습니다.");
+      if (!confirm("문서를 삭제할까요?")) return;
+      try {
+        await rest(`docs?id=eq.${id}`, { method: "DELETE" });
+        await fetchDocs();
+        syncStats();
+      } catch (e) {
+        alert("문서 삭제 실패: " + e.message);
+      }
+    }
+
+    function esc(v) {
+      return String(v ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    reloadAll();
+  </script>
+</body>
+</html>
