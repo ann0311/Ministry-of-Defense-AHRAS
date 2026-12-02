@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>총무력부 인사정보체계 || Ministry of Defense AHRAS</title>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
     :root {
       --bg: #070a10;
@@ -42,10 +43,7 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    .wrap {
-      max-width: 980px;
-      margin: 0 auto;
-    }
+    .wrap { max-width: 1020px; margin: 0 auto; }
 
     .top-header {
       background: linear-gradient(155deg, rgba(22, 31, 47, 0.98), rgba(12, 17, 27, 0.98));
@@ -64,12 +62,7 @@
       flex-wrap: wrap;
     }
 
-    .brand-left {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      min-width: 0;
-    }
+    .brand-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
 
     .emblem {
       width: 46px;
@@ -83,18 +76,8 @@
       flex-shrink: 0;
     }
 
-    .main-title {
-      margin: 0;
-      font-size: 1.15rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-    }
-
-    .sub-title {
-      font-size: 0.78rem;
-      color: var(--muted);
-      margin-top: 2px;
-    }
+    .main-title { margin: 0; font-size: 1.15rem; font-weight: 800; letter-spacing: -0.02em; }
+    .sub-title { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
 
     .conn-badge {
       display: inline-flex;
@@ -109,13 +92,7 @@
       color: var(--muted);
     }
 
-    .conn-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--muted);
-    }
-
+    .conn-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
     .conn-badge.ok { color: #86efac; border-color: rgba(34, 197, 94, 0.35); background: rgba(20, 83, 45, 0.28); }
     .conn-badge.ok .conn-dot { background: var(--ok); }
     .conn-badge.err { color: #fca5a5; border-color: rgba(239, 68, 68, 0.35); background: rgba(127, 29, 29, 0.28); }
@@ -211,12 +188,7 @@
       margin-bottom: 12px;
     }
 
-    .card-title {
-      margin: 0;
-      font-size: 1rem;
-      font-weight: 800;
-      letter-spacing: -0.01em;
-    }
+    .card-title { margin: 0; font-size: 1rem; font-weight: 800; letter-spacing: -0.01em; }
 
     .grid {
       display: grid;
@@ -281,12 +253,7 @@
     .toolbar { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
     .meta { font-size: 0.78rem; color: var(--muted); }
 
-    .sub-tabs {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-bottom: 12px;
-    }
+    .sub-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
 
     .sub-tab {
       padding: 7px 12px;
@@ -324,12 +291,7 @@
       flex-wrap: wrap;
     }
 
-    .item-title {
-      font-weight: 800;
-      font-size: 0.94rem;
-      cursor: pointer;
-    }
-
+    .item-title { font-weight: 800; font-size: 0.94rem; cursor: pointer; }
     .item-title:hover { color: var(--accent); }
 
     .chip {
@@ -338,7 +300,7 @@
       font-weight: 700;
       padding: 2px 7px;
       border-radius: 6px;
-      margin-left: 5px;
+      margin: 2px 3px 2px 0;
       vertical-align: middle;
     }
 
@@ -346,6 +308,7 @@
     .chip-gold { background: var(--gold-bg); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.3); }
     .chip-ok { background: var(--ok-bg); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.32); }
     .chip-purple { background: var(--purple-bg); color: #ddd6fe; border: 1px solid rgba(167, 139, 250, 0.32); }
+    .chip-bad { background: var(--bad-bg); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.32); }
 
     .item-detail {
       display: none;
@@ -379,6 +342,42 @@
 
     .drawer.open { display: block; }
 
+    .role-tag-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin: 6px 0 10px;
+    }
+
+    .role-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: var(--accent-bg);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    .role-pill.perm {
+      background: var(--bad-bg);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+
+    .role-pill button {
+      background: none;
+      border: none;
+      color: inherit;
+      font-weight: 900;
+      cursor: pointer;
+      padding: 0 2px;
+      font-size: 0.8rem;
+    }
+
     .cal-head {
       display: flex;
       justify-content: space-between;
@@ -393,13 +392,7 @@
       gap: 5px;
     }
 
-    .cal-dow {
-      text-align: center;
-      font-size: 0.72rem;
-      font-weight: 700;
-      color: var(--muted);
-      padding: 4px 0;
-    }
+    .cal-dow { text-align: center; font-size: 0.72rem; font-weight: 700; color: var(--muted); padding: 4px 0; }
 
     .cal-day {
       min-height: 62px;
@@ -498,7 +491,7 @@
           </div>
           <div>
             <h1 class="main-title">총무력부 인사정보체계 || Ministry of Defense AHRAS</h1>
-            <div class="sub">통합 행정 · 공지 · 일정 · 요청 · 보고서 · 관리패널 · 인사 프로필</div>
+            <div class="sub">국인체 시트 연동 · 구글 계정 영구 역할/권한 · 행정·결재·인사 통합 포털</div>
           </div>
         </div>
         <div id="connBadge" class="conn-badge">
@@ -509,44 +502,37 @@
 
       <div class="auth-strip">
         <div class="toolbar">
-          <span class="meta">접속 권한:</span>
-          <span id="authPill" class="auth-pill">일반 인원 (열람 전용)</span>
+          <span class="meta">구글 계정:</span>
+          <span id="authPill" class="auth-pill">미연동 (열람 전용)</span>
         </div>
         <div class="toolbar">
           <button class="btn btn-ghost btn-sm" onclick="reloadAll()">새로고침</button>
-          <button class="btn btn-ghost btn-sm" onclick="toggleAuth()">권한 인증</button>
-          <button id="lockBtn" class="btn btn-bad btn-sm" onclick="lockSession()" style="display:none;">잠금</button>
+          <button class="btn btn-ghost btn-sm" onclick="toggleAuth()">구글 계정 연동</button>
+          <button id="lockBtn" class="btn btn-bad btn-sm" onclick="logoutGoogleAccount()" style="display:none;">연동 해제</button>
         </div>
       </div>
 
       <div id="authDrawer" class="auth-drawer">
+        <div class="meta" style="margin-bottom:8px;">
+          구글 계정(이메일)을 연동하면 브라우저를 나가거나 재접속해도 계정에 부여된 <strong>모든 복수 역할과 권한</strong>이 그대로 유지됩니다.
+        </div>
+        <div id="gSignInBtnWrap" style="margin-bottom:8px;"></div>
         <div class="grid grid-3" style="margin-bottom:8px;">
           <div>
-            <label>닉네임 / 성명 *</label>
+            <label>구글 이메일 *</label>
+            <input id="authEmail" type="email" placeholder="example@gmail.com" />
+          </div>
+          <div>
+            <label>로블록스 닉네임 *</label>
             <input id="authNick" placeholder="닉네임 입력" />
           </div>
           <div>
-            <label>역할 / 권한</label>
-            <select id="authRole">
-              <option value="Admin">Admin</option>
-              <option value="Mod">Mod</option>
-              <option value="총무력부">총무력부</option>
-              <option value="국군본부">국군본부</option>
-              <option value="연방작전사령부">연방작전사령부</option>
-              <option value="합동특수전군단">합동특수전군단</option>
-              <option value="주둔군단">주둔군단</option>
-              <option value="1사단">1사단</option>
-              <option value="5사단">5사단</option>
-              <option value="안보원수실">안보원수실</option>
-            </select>
-          </div>
-          <div>
-            <label>인증 코드</label>
-            <input id="authCode" type="password" placeholder="코드 입력" />
+            <label>디스코드 닉네임 (선택)</label>
+            <input id="authDiscord" placeholder="디스코드 닉네임" />
           </div>
         </div>
         <div class="toolbar">
-          <button class="btn btn-sm" onclick="doLogin()">인증 적용</button>
+          <button class="btn btn-sm" onclick="connectGoogleAccount()">계정 연동 및 불러오기</button>
           <button class="btn btn-ghost btn-sm" onclick="toggleAuth(false)">닫기</button>
         </div>
       </div>
@@ -584,7 +570,7 @@
       <div class="card">
         <div class="card-head">
           <h2 class="card-title">공지 작성</h2>
-          <span class="meta">주요 공지: Mod+ 작성 가능 · 훈련 공지: 인증 인원 누구나 작성 가능</span>
+          <span class="meta">주요 공지: Mod+ 작성 가능 · 훈련 공지: 구글 계정 연동 인원 작성 가능</span>
         </div>
         <div class="grid grid-3">
           <div>
@@ -670,7 +656,7 @@
     <section id="pageRequest" class="page">
       <div class="card">
         <div class="card-head">
-          <h2 class="card-title">요청 작성 (인증된 모든 인원 가능)</h2>
+          <h2 class="card-title">요청 작성 (구글 계정 연동 인원 가능)</h2>
         </div>
         <div class="grid grid-3">
           <div>
@@ -715,7 +701,7 @@
     <section id="pageReport" class="page">
       <div class="card">
         <div class="card-head">
-          <h2 class="card-title">보고서 작성 (인증된 모든 인원 가능)</h2>
+          <h2 class="card-title">보고서 작성 (구글 계정 연동 인원 가능)</h2>
         </div>
         <div class="grid grid-3">
           <div>
@@ -777,15 +763,26 @@
       </div>
     </section>
 
-    <!-- 6. 관리패널 탭 (Mod+ 접근 제한 + 보고서 관리 + 요청 관리 + 인원 관리) -->
     <section id="pageAdmin" class="page">
       <div id="adminLockedNotice" class="card">
         <div class="empty-msg">
-          관리패널은 접근이 제한되어 있습니다. 상단 <strong>[권한 인증]</strong>에서 관리자/지휘 권한으로 인증해 주세요.
+          관리패널은 접근이 제한되어 있습니다. 상단 <strong>[구글 계정 연동]</strong>에서 <strong>Admin · Mod · 지휘/참모 권한</strong>이 부여된 구글 계정으로 접속해 주세요.
         </div>
       </div>
 
       <div id="adminUnlockedBody" style="display:none;">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">국인체 스프레드시트 전체 탭 연동</h2>
+            <div class="toolbar">
+              <button class="btn btn-ok btn-sm" onclick="syncFromGoogleSheet()">국인체 시트 전체 동기화</button>
+            </div>
+          </div>
+          <div id="sheetSyncStatus" class="meta">
+            대상 탭: 관리자 명단 및 관리 메뉴얼 · 총무력부 · 국군본부 · 연방작전사령부 · 주둔군단 · 제1합동기동사단 · 합동특수전군단 · 제5특수작전사단 · 제7작전사단
+          </div>
+        </div>
+
         <div class="card">
           <div class="card-head">
             <h2 class="card-title">보고서 관리</h2>
@@ -804,75 +801,63 @@
 
         <div class="card">
           <div class="card-head">
-            <h2 class="card-title">인원 관리 (인원 및 역할·권한 등록)</h2>
+            <h2 class="card-title">인원 및 복수 역할·권한 등록</h2>
+            <span class="meta">Admin 지급: 소유자 전용 · Mod 지급: 소유자/Admin · 일반 역할: 권한 보유자</span>
           </div>
           <div class="grid grid-3">
             <div>
-              <label>닉네임 / 성명 *</label>
-              <input id="inNick" placeholder="예: sunwoo_5567" />
+              <label>구글 이메일 (계정 식별 키) *</label>
+              <input id="inEmail" type="email" placeholder="member@gmail.com" />
             </div>
             <div>
-              <label>계급</label>
-              <input id="inRank" placeholder="예: 대장, 소위, 병장" />
+              <label>로블록스 닉네임 *</label>
+              <input id="inNick" placeholder="예: yeangheonung2013" />
             </div>
             <div>
-              <label>소속</label>
-              <input id="inUnit" placeholder="예: 국군본부" />
+              <label>디스코드 닉네임</label>
+              <input id="inDiscord" placeholder="디스코드 닉네임" />
             </div>
             <div>
-              <label>역할</label>
-              <select id="inRole">
-                <option value="국군본부">국군본부</option>
-                <option value="연방작전사령부">연방작전사령부</option>
-                <option value="합동특수전군단">합동특수전군단</option>
-                <option value="주둔군단">주둔군단</option>
-                <option value="5사단">5사단</option>
-                <option value="1사단">1사단</option>
-                <option value="총무력부">총무력부</option>
-                <option value="안보원수실">안보원수실</option>
-              </select>
+              <label>소속 부대/기관</label>
+              <input id="inUnit" placeholder="예: 국군본부, 제1합동기동사단" />
             </div>
             <div>
-              <label>권한</label>
-              <select id="inPerm">
-                <option value="일반">일반</option>
-                <option value="Mod">Mod</option>
-                <option value="Admin">Admin</option>
-              </select>
+              <label>직책 / 보직</label>
+              <input id="inPost" placeholder="예: 국군참모총장, 대대장" />
             </div>
             <div>
-              <label>보직</label>
-              <input id="inPost" placeholder="예: 국군참모총장" />
-            </div>
-            <div>
-              <label>주간 포인트</label>
-              <input id="inWeekP" type="number" step="0.5" placeholder="0" />
-            </div>
-            <div>
-              <label>기준 포인트</label>
-              <input id="inMinP" type="number" step="0.5" placeholder="0" />
+              <label>주간 포인트 / 목표 포인트</label>
+              <div style="display:flex; gap:6px;">
+                <input id="inWeekP" type="number" step="0.5" placeholder="현재점" />
+                <input id="inMinP" type="number" step="0.5" placeholder="목표점" />
+              </div>
             </div>
           </div>
-          <button id="btnAddMember" class="btn" onclick="addMember()">인원 추가</button>
+
+          <div class="grid">
+            <div>
+              <label>부여할 역할·권한 선택 (복수 추가 가능)</label>
+              <div style="display:flex; gap:6px;">
+                <select id="inRolePicker"></select>
+                <button type="button" class="btn btn-ghost btn-sm" onclick="addNewFormRole()">+ 추가</button>
+              </div>
+            </div>
+            <div>
+              <label>선택된 복수 역할·권한</label>
+              <div id="inSelectedRoles" class="role-tag-wrap"></div>
+            </div>
+          </div>
+
+          <button class="btn" onclick="addMember()">인원 및 역할·권한 등록</button>
         </div>
 
         <div class="card">
           <div class="card-head">
-            <h2 class="card-title">인원 관리 현황</h2>
+            <h2 class="card-title">인원 관리 현황 (계정별 복수 역할·권한 유지)</h2>
             <div class="toolbar">
-              <select id="filterRole" onchange="renderRosterAdmin()" style="width:auto;">
-                <option value="">전체 역할</option>
-                <option value="국군본부">국군본부</option>
-                <option value="연방작전사령부">연방작전사령부</option>
-                <option value="합동특수전군단">합동특수전군단</option>
-                <option value="주둔군단">주둔군단</option>
-                <option value="5사단">5사단</option>
-                <option value="1사단">1사단</option>
-                <option value="총무력부">총무력부</option>
-                <option value="안보원수실">안보원수실</option>
-              </select>
+              <select id="filterRole" onchange="renderRosterAdmin()" style="width:auto;"></select>
               <button id="btnOnlyDeficit" class="btn btn-ghost btn-sm" onclick="toggleDeficitFilter()">미달만 보기</button>
-              <input id="searchRoster" placeholder="검색" oninput="renderRosterAdmin()" style="width:140px;" />
+              <input id="searchRoster" placeholder="이메일/닉네임/역할 검색" oninput="renderRosterAdmin()" style="width:170px;" />
             </div>
           </div>
           <div id="rosterMsg" class="meta" style="margin-bottom:8px;">대기 중</div>
@@ -885,7 +870,7 @@
       <div class="card">
         <div class="card-head">
           <h2 class="card-title">내 프로필</h2>
-          <select id="profileMemberSelect" onchange="renderProfile()" style="width:auto; min-width:170px;"></select>
+          <select id="profileMemberSelect" onchange="renderProfile()" style="width:auto; min-width:200px;"></select>
         </div>
 
         <div id="profileSummary"></div>
@@ -904,7 +889,7 @@
             <input id="profWarn" type="number" min="0" step="1" />
           </div>
           <div>
-            <label>전입일</label>
+            <label>입대일 / 전입일</label>
             <input id="profJoinDate" type="date" />
           </div>
         </div>
@@ -916,29 +901,46 @@
   <script>
     const SB_URL = "https://pruhxetkfojxhqhrclry.supabase.co";
     const SB_KEY = "sb_publishable__cStAHBk_CcRUcOASHLHHA_AOzqikTd";
+    const SHEET_ID = "1Em_2GEzalSZklSWf-hON7mUhHdqA9wQ9hUn2liXfOhY";
+    const GOOGLE_CLIENT_ID = "";
 
-    const CODES = {
-      Admin: "2663",
-      Mod: "2612",
-      총무력부: "9090",
-      국군본부: "1303",
-      연방작전사령부: "",
-      합동특수전군단: "0707",
-      주둔군단: "0001",
-      "1사단": "1111",
-      "5사단": "0556"
-    };
+    const OWNER_EMAILS = new Set(["hyeonung2013@gmail.com"]);
+    const OWNER_NICKS = new Set(["yeangheonung2013", "hiung0932"]);
 
-    const MOD_PLUS_ROLES = new Set([
-      "Admin", "Mod", "총무력부", "국군본부", "연방작전사령부", "합동특수전군단", "주둔군단", "1사단", "5사단", "안보원수실"
+    const SHEET_TABS = [
+      "관리자 명단 및 관리 메뉴얼",
+      "총무력부",
+      "국군본부",
+      "연방작전사령부",
+      "연방작전사령부 ",
+      "주둔군단",
+      "제1합동기동사단",
+      "합동특수전군단",
+      "제5특수작전사단",
+      "제7작전사단"
+    ];
+
+    const ROLE_GROUPS = [
+      { label: "시스템 권한", items: ["Admin", "Mod"] },
+      { label: "최고·수뇌부 직위", items: ["안보원수", "안보부원수", "총무력부 장관", "총무력부 차관"] },
+      { label: "기관·사령부·부대", items: ["원수실", "총무력부", "국군본부", "인사실", "감찰실", "정책실", "연방작전사령부", "합동특수전군단", "주둔군단", "제1합동기동사단", "1대대", "2대대", "제5특수전투사단", "독수리 대대", "스페셜 대대"] },
+      { label: "본부진 역할", items: ["국군본부 본부진", "연방작전사령부 본부진", "합동특수전군단 본부진", "주둔군단 본부진", "제1합동기동사단 본부진", "1대대 본부진", "2대대 본부진", "제5특수전투사단 본부진", "독수리 대대 본부진", "스페셜대대 본부진"] },
+      { label: "계급", items: ["대장", "중장", "소장", "준장", "대령", "중령", "소령", "대위", "중위", "소위", "준위", "원사", "상사", "중사", "하사", "병장", "상등병", "일등병", "이등병"] }
+    ];
+
+    const ALL_ROLES = ROLE_GROUPS.flatMap((g) => g.items);
+    const RANK_SET = new Set(["안보원수", "안보부원수", "대장", "중장", "소장", "준장", "대령", "중령", "소령", "대위", "중위", "소위", "준위", "원사", "상사", "중사", "하사", "병장", "상등병", "일등병", "이등병"]);
+    const COMMAND_ROLES = new Set([
+      "Admin", "Mod", "원수실", "총무력부", "국군본부", "인사실", "감찰실", "정책실",
+      "안보원수", "안보부원수", "총무력부 장관", "총무력부 차관",
+      "국군본부 본부진", "연방작전사령부 본부진", "합동특수전군단 본부진", "주둔군단 본부진",
+      "제1합동기동사단 본부진", "1대대 본부진", "2대대 본부진", "제5특수전투사단 본부진",
+      "독수리 대대 본부진", "스페셜대대 본부진"
     ]);
-
-    const ROLES = ["국군본부", "연방작전사령부", "합동특수전군단", "주둔군단", "5사단", "1사단", "총무력부", "안보원수실"];
-    const PERMS = ["일반", "Mod", "Admin"];
 
     const todayStr = () => new Date().toISOString().slice(0, 10);
 
-    let session = { ok: false, nick: "", role: "일반" };
+    let currentAccount = loadSavedAccount();
     let rosterData = [];
     let docsData = [];
 
@@ -948,10 +950,119 @@
     let openCards = new Set();
     let editingMemberId = null;
     let onlyDeficit = false;
+    let newFormRoles = [];
+    let editFormRolesMap = {};
 
     let calYear = new Date().getFullYear();
     let calMonth = new Date().getMonth();
     let selectedCalDate = todayStr();
+
+    function loadSavedAccount() {
+      try {
+        const raw = localStorage.getItem("ahras_google_account_v2");
+        if (!raw) return null;
+        const obj = JSON.parse(raw);
+        return obj && obj.email ? obj : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function saveAccountLocal(acc) {
+      if (!acc) localStorage.removeItem("ahras_google_account_v2");
+      else localStorage.setItem("ahras_google_account_v2", JSON.stringify(acc));
+    }
+
+    function initGoogleOAuth() {
+      if (!GOOGLE_CLIENT_ID || !window.google || !google.accounts || !google.accounts.id) return;
+      google.accounts.id.initialize({
+        client_id: GOOGLE_CLIENT_ID,
+        callback: (resp) => {
+          try {
+            const payload = JSON.parse(atob(resp.credential.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
+            if (payload && payload.email) {
+              document.getElementById("authEmail").value = payload.email;
+              if (!document.getElementById("authNick").value.trim() && payload.name) {
+                document.getElementById("authNick").value = payload.name;
+              }
+              connectGoogleAccount();
+            }
+          } catch {}
+        }
+      });
+      const wrap = document.getElementById("gSignInBtnWrap");
+      if (wrap) google.accounts.id.renderButton(wrap, { theme: "filled_black", size: "medium", width: 240 });
+    }
+
+    function isOwnerUser() {
+      if (!currentAccount) return false;
+      const em = String(currentAccount.email || "").trim().toLowerCase();
+      const nk = String(currentAccount.nick || "").trim().toLowerCase();
+      return OWNER_EMAILS.has(em) || OWNER_NICKS.has(nk);
+    }
+
+    function getCurrentMemberRecord() {
+      if (!currentAccount) return null;
+      const em = String(currentAccount.email || "").trim().toLowerCase();
+      const nk = String(currentAccount.nick || "").trim().toLowerCase();
+      return rosterData.find((m) => {
+        const meta = parseMemberMeta(m);
+        return (em && meta.email.toLowerCase() === em) || (nk && String(m.nick || "").trim().toLowerCase() === nk);
+      }) || null;
+    }
+
+    function getCurrentRoles() {
+      if (!currentAccount) return [];
+      const set = new Set();
+      if (isOwnerUser()) set.add("Admin");
+      const rec = getCurrentMemberRecord();
+      if (rec) {
+        parseMemberMeta(rec).roles.forEach((r) => set.add(r));
+      }
+      return Array.from(set);
+    }
+
+    function hasRole(r) {
+      return getCurrentRoles().includes(r);
+    }
+
+    function canAuthWrite() {
+      return Boolean(currentAccount && currentAccount.email);
+    }
+
+    function canModPlus() {
+      if (!canAuthWrite()) return false;
+      if (isOwnerUser()) return true;
+      return getCurrentRoles().some((r) => COMMAND_ROLES.has(r));
+    }
+
+    function canGrantTargetRole(roleName) {
+      if (!canAuthWrite()) return false;
+      if (roleName === "Admin") return isOwnerUser();
+      if (roleName === "Mod") return isOwnerUser() || hasRole("Admin");
+      return canModPlus();
+    }
+
+    function canDeleteMember() {
+      return isOwnerUser() || hasRole("Admin") || hasRole("Mod");
+    }
+
+    function initRoleSelectors() {
+      const html = ROLE_GROUPS.map((g) => `
+        <optgroup label="${esc(g.label)}">
+          ${g.items.map((r) => `<option value="${esc(r)}">${esc(r)}</option>`).join("")}
+        </optgroup>
+      `).join("");
+
+      const picker = document.getElementById("inRolePicker");
+      if (picker) picker.innerHTML = html;
+
+      const filter = document.getElementById("filterRole");
+      if (filter) {
+        filter.innerHTML = `<option value="">전체 역할·권한</option>` + html;
+      }
+      renderNewFormRoles();
+    }
 
     function initDefaultDates() {
       const t = todayStr();
@@ -961,42 +1072,73 @@
       });
     }
 
-    function canAuthWrite() {
-      return session.ok && session.role !== "일반";
-    }
-
-    function canModPlus() {
-      return session.ok && MOD_PLUS_ROLES.has(session.role);
-    }
-
-    function canDeleteMember() {
-      return session.ok && (session.role === "Admin" || session.role === "Mod");
-    }
-
     function toggleAuth(force) {
       const box = document.getElementById("authDrawer");
       if (typeof force === "boolean") box.classList.toggle("open", force);
       else box.classList.toggle("open");
+      if (box.classList.contains("open") && currentAccount) {
+        document.getElementById("authEmail").value = currentAccount.email || "";
+        document.getElementById("authNick").value = currentAccount.nick || "";
+        document.getElementById("authDiscord").value = currentAccount.discord || "";
+      }
     }
 
-    function doLogin() {
+    async function connectGoogleAccount() {
+      const email = document.getElementById("authEmail").value.trim().toLowerCase();
       const nick = document.getElementById("authNick").value.trim();
-      const role = document.getElementById("authRole").value;
-      const code = document.getElementById("authCode").value.trim();
-      if (!nick) return alert("닉네임을 입력해 주세요.");
+      const discord = document.getElementById("authDiscord").value.trim();
+      if (!email || !email.includes("@")) return alert("올바른 구글 이메일 주소를 입력해 주세요.");
+      if (!nick) return alert("로블록스 닉네임을 입력해 주세요.");
 
-      const need = Object.prototype.hasOwnProperty.call(CODES, role) ? CODES[role] : "";
-      if (need && code !== need) return alert("인증 코드가 맞지 않습니다.");
-
-      session = { ok: true, nick, role };
-      document.getElementById("authCode").value = "";
+      currentAccount = { email, nick, discord };
+      saveAccountLocal(currentAccount);
       toggleAuth(false);
-      syncAuthPill();
-      renderAllViews();
+      await reloadAll();
+
+      const existing = getCurrentMemberRecord();
+      const initialRoles = OWNER_EMAILS.has(email) || OWNER_NICKS.has(nick.toLowerCase()) ? ["Admin"] : [];
+      if (!existing) {
+        try {
+          await rest("roster", {
+            method: "POST",
+            body: JSON.stringify([{
+              nick,
+              rank: "",
+              unit: "",
+              role: packRoleList(initialRoles, ""),
+              week_p: 0,
+              min_p: 0,
+              unfulfilled: packMemberExtra({ email, discord, warn: 0, joinDate: todayStr(), activity: 0, status: "정상", note: "" })
+            }])
+          });
+          await reloadAll();
+        } catch {}
+      } else {
+        const meta = parseMemberMeta(existing);
+        const mergedRoles = Array.from(new Set([...meta.roles, ...initialRoles]));
+        if (!meta.email || mergedRoles.length !== meta.roles.length || (discord && !meta.discord)) {
+          try {
+            await rest(`roster?id=eq.${encodeURIComponent(existing.id)}`, {
+              method: "PATCH",
+              body: JSON.stringify({
+                nick: existing.nick || nick,
+                role: packRoleList(mergedRoles, meta.post),
+                unfulfilled: packMemberExtra({
+                  ...meta,
+                  email: meta.email || email,
+                  discord: discord || meta.discord
+                })
+              })
+            });
+            await reloadAll();
+          } catch {}
+        }
+      }
     }
 
-    function lockSession() {
-      session = { ok: false, nick: "", role: "일반" };
+    function logoutGoogleAccount() {
+      currentAccount = null;
+      saveAccountLocal(null);
       editingMemberId = null;
       const activeTab = document.querySelector(".main-tab.active");
       if (activeTab && activeTab.dataset.page === "pageAdmin") {
@@ -1012,11 +1154,13 @@
       const lockBtn = document.getElementById("lockBtn");
       if (!canAuthWrite()) {
         pill.className = "auth-pill";
-        pill.textContent = "일반 인원 (열람 전용)";
+        pill.textContent = "미연동 (열람 전용)";
         lockBtn.style.display = "none";
       } else {
+        const roles = getCurrentRoles();
+        const roleSummary = roles.length ? roles.join(", ") : "일반 인원";
         pill.className = "auth-pill active";
-        pill.textContent = `${session.nick} · ${session.role}`;
+        pill.textContent = `${currentAccount.nick} (${currentAccount.email}) · [${roleSummary}]`;
         lockBtn.style.display = "inline-flex";
       }
     }
@@ -1028,7 +1172,7 @@
 
     async function rest(path, opt = {}) {
       const ac = new AbortController();
-      const t = setTimeout(() => ac.abort(), 7000);
+      const t = setTimeout(() => ac.abort(), 8000);
       try {
         const res = await fetch(`${SB_URL}/rest/v1/${path}`, {
           ...opt,
@@ -1052,6 +1196,66 @@
       } finally {
         clearTimeout(t);
       }
+    }
+
+    function parseRoleList(rawRole, rank, unit) {
+      const str = String(rawRole || "").trim();
+      let roles = [];
+      let post = "";
+      if (str.startsWith("ROLES::")) {
+        try {
+          const obj = JSON.parse(str.slice("ROLES::".length));
+          roles = Array.isArray(obj.roles) ? obj.roles : [];
+          post = obj.post || "";
+        } catch {}
+      } else if (str) {
+        str.split("|").map((x) => x.trim()).filter(Boolean).forEach((tok) => {
+          if (ALL_ROLES.includes(tok)) roles.push(tok);
+          else if (!["일반"].includes(tok)) post = post ? `${post} · ${tok}` : tok;
+        });
+      }
+      if (rank && ALL_ROLES.includes(rank) && !roles.includes(rank)) roles.push(rank);
+      if (unit && ALL_ROLES.includes(unit) && !roles.includes(unit)) roles.push(unit);
+      return { roles: Array.from(new Set(roles)), post };
+    }
+
+    function packRoleList(roles, post) {
+      return "ROLES::" + JSON.stringify({
+        roles: Array.from(new Set(roles || [])),
+        post: String(post || "").trim()
+      });
+    }
+
+    function parseMemberMeta(m) {
+      const roleInfo = parseRoleList(m.role, m.rank, m.unit);
+      let extra = { email: "", discord: "", warn: 0, joinDate: todayStr(), activity: 0, status: "정상", note: "" };
+      try {
+        const obj = JSON.parse(String(m.unfulfilled || "{}"));
+        if (obj && typeof obj === "object") {
+          extra = {
+            email: String(obj.email || "").trim().toLowerCase(),
+            discord: String(obj.discord || "").trim(),
+            warn: Number(obj.warn || 0),
+            joinDate: obj.joinDate || todayStr(),
+            activity: Number(obj.activity || 0),
+            status: obj.status || "정상",
+            note: obj.note || ""
+          };
+        }
+      } catch {}
+      return { ...roleInfo, ...extra };
+    }
+
+    function packMemberExtra(meta) {
+      return JSON.stringify({
+        email: String(meta.email || "").trim().toLowerCase(),
+        discord: String(meta.discord || "").trim(),
+        warn: Number(meta.warn || 0),
+        joinDate: meta.joinDate || todayStr(),
+        activity: Number(meta.activity || 0),
+        status: meta.status || "정상",
+        note: String(meta.note || "").trim()
+      });
     }
 
     function parseDoc(d) {
@@ -1097,32 +1301,10 @@
       return "AHRAS_DOC::" + JSON.stringify(payload);
     }
 
-    function parseRoleMeta(raw, unit) {
-      const p = String(raw || "").split("|").map((x) => x.trim());
-      const role = ROLES.includes(p[0]) ? p[0] : (ROLES.find((r) => String(unit || "").includes(r)) || "국군본부");
-      const perm = PERMS.includes(p[1]) ? p[1] : "일반";
-      const post = p.length >= 3 ? p.slice(2).join(" | ") : (p[0] && !ROLES.includes(p[0]) ? p[0] : "");
-      return { role, perm, post };
-    }
-
-    function packRoleMeta(role, perm, post) {
-      return `${role || "국군본부"} | ${perm || "일반"} | ${post || ""}`;
-    }
-
-    function parseMemberExtra(m) {
-      try {
-        const obj = JSON.parse(String(m.unfulfilled || "{}"));
-        return {
-          warn: Number(obj.warn || 0),
-          joinDate: obj.joinDate || todayStr()
-        };
-      } catch {
-        return { warn: 0, joinDate: todayStr() };
-      }
-    }
-
-    function packMemberExtra(warn, joinDate) {
-      return JSON.stringify({ warn: Number(warn || 0), joinDate: joinDate || todayStr() });
+    function getAuthorLabel() {
+      const roles = getCurrentRoles();
+      const topRole = roles[0] || "일반";
+      return `${currentAccount.nick} (${topRole})`;
     }
 
     function isMemberDeficit(m) {
@@ -1146,7 +1328,7 @@
 
     function openPage(pageId) {
       if (pageId === "pageAdmin" && !canModPlus()) {
-        alert("관리패널은 인증된 관리자/지휘 권한만 접근할 수 있습니다.");
+        alert("관리패널은 접근이 제한되어 있습니다. 권한이 부여된 구글 계정을 연동해 주세요.");
         toggleAuth(true);
         return;
       }
@@ -1161,7 +1343,6 @@
 
     async function reloadAll() {
       initDefaultDates();
-      syncAuthPill();
       setConn("", "연결 확인 중");
       let okCount = 0;
       try {
@@ -1179,8 +1360,183 @@
       else if (okCount === 1) setConn("ok", "부분 연결됨");
       else setConn("err", "연결 실패");
 
+      syncAuthPill();
       syncProfileSelect();
       renderAllViews();
+    }
+
+    async function fetchGoogleSheetTab(sheetName) {
+      const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(sheetName)}`;
+      const res = await fetch(url);
+      const txt = await res.text();
+      const start = txt.indexOf("{");
+      const end = txt.lastIndexOf("}");
+      if (start === -1 || end === -1) return [];
+      const json = JSON.parse(txt.slice(start, end + 1));
+      const rows = (json.table && json.table.rows) || [];
+      return rows.map((r) => (r.c || []).map((cell) => (cell && cell.v !== null && cell.v !== undefined ? String(cell.v).trim() : "")));
+    }
+
+    function inferSectionRole(sectionTitle, sheetName) {
+      const s = `${sheetName} ${sectionTitle}`;
+      const matched = [];
+      if (s.includes("총무력부")) matched.push("총무력부");
+      if (s.includes("국군본부")) matched.push("국군본부");
+      if (s.includes("감찰실")) matched.push("감찰실");
+      if (s.includes("행정실") || s.includes("인사실")) matched.push("인사실");
+      if (s.includes("공보정훈정책실") || s.includes("정책실")) matched.push("정책실");
+      if (s.includes("연방작전사령부")) matched.push("연방작전사령부");
+      if (s.includes("합동특수전군단")) matched.push("합동특수전군단");
+      if (s.includes("주둔군단")) matched.push("주둔군단");
+      if (s.includes("제1합동기동사단")) matched.push("제1합동기동사단");
+      if (s.includes("1대대")) matched.push("1대대");
+      if (s.includes("2대대")) matched.push("2대대");
+      if (s.includes("제5특수작전사단") || s.includes("제5특수전투사단")) matched.push("제5특수전투사단");
+      if (s.includes("독수리 대대")) matched.push("독수리 대대");
+      if (s.includes("스페셜 대대") || s.includes("스페셜대대")) matched.push("스페셜 대대");
+      if (s.includes("수뇌부") || s.includes("본부")) {
+        if (s.includes("국군본부")) matched.push("국군본부 본부진");
+        if (s.includes("연방작전사령부")) matched.push("연방작전사령부 본부진");
+        if (s.includes("합동특수전군단")) matched.push("합동특수전군단 본부진");
+        if (s.includes("주둔군단")) matched.push("주둔군단 본부진");
+        if (s.includes("제1합동기동사단")) matched.push("제1합동기동사단 본부진");
+        if (s.includes("1대대")) matched.push("1대대 본부진");
+        if (s.includes("2대대")) matched.push("2대대 본부진");
+        if (s.includes("제5특수")) matched.push("제5특수전투사단 본부진");
+        if (s.includes("독수리 대대")) matched.push("독수리 대대 본부진");
+        if (s.includes("스페셜")) matched.push("스페셜대대 본부진");
+      }
+      return Array.from(new Set(matched));
+    }
+
+    async function syncFromGoogleSheet() {
+      if (!canModPlus()) return alert("관리패널 권한이 필요합니다.");
+      const statusEl = document.getElementById("sheetSyncStatus");
+      statusEl.textContent = "국인체 스프레드시트 전체 탭을 읽어오는 중...";
+
+      let importedCount = 0;
+      const adminEmails = new Map();
+
+      for (const tab of SHEET_TABS) {
+        let rows = [];
+        try {
+          rows = await fetchGoogleSheetTab(tab);
+        } catch {
+          continue;
+        }
+        if (!rows.length) continue;
+
+        if (tab.includes("관리자")) {
+          rows.forEach((cols) => {
+            const cleaned = cols.filter(Boolean);
+            const emailCol = cleaned.find((v) => v.includes("@"));
+            const nickCol = cleaned.find((v) => !v.includes("@") && !["닉네임", "이메일", "관리자 명단", "최종 수정자", "최근 업데이트"].some((k) => v.includes(k)));
+            if (emailCol && nickCol) {
+              adminEmails.set(nickCol.toLowerCase(), emailCol.toLowerCase());
+            }
+          });
+          continue;
+        }
+
+        let currentSection = tab.trim();
+        let colMap = null;
+
+        for (const cols of rows) {
+          const nonEmpty = cols.map((v) => v.trim()).filter(Boolean);
+          if (!nonEmpty.length) continue;
+
+          if (cols.includes("직책") && cols.includes("로블록스 닉네임")) {
+            colMap = {
+              post: cols.indexOf("직책"),
+              rank: cols.indexOf("계급"),
+              nick: cols.indexOf("로블록스 닉네임"),
+              discord: cols.indexOf("디스코드 닉네임"),
+              joinDate: cols.indexOf("입대일"),
+              note: cols.indexOf("특이사항"),
+              point: cols.indexOf("포인트"),
+              warn: cols.indexOf("경고"),
+              activity: cols.indexOf("활동 점수"),
+              status: cols.indexOf("활동 상태")
+            };
+            continue;
+          }
+
+          if (nonEmpty.length === 1 && !["0", "N/A"].includes(nonEmpty[0])) {
+            currentSection = nonEmpty[0];
+            continue;
+          }
+
+          if (!colMap) continue;
+          const nick = (cols[colMap.nick] || "").trim();
+          if (!nick || nick === "0" || nick === "N/A") continue;
+
+          const post = (cols[colMap.post] || "").trim();
+          const rank = (cols[colMap.rank] || "").trim();
+          const discord = (cols[colMap.discord] || "").trim();
+          const joinDate = (cols[colMap.joinDate] || "").trim() || todayStr();
+          const note = (cols[colMap.note] || "").trim();
+          const point = Number(cols[colMap.point] || 0) || 0;
+          const warn = Number(cols[colMap.warn] || 0) || 0;
+          const activity = Number(cols[colMap.activity] || 0) || 0;
+          const status = (cols[colMap.status] || "").trim() || "정상";
+
+          const autoRoles = inferSectionRole(currentSection, tab);
+          if (ALL_ROLES.includes(rank)) autoRoles.push(rank);
+          if (ALL_ROLES.includes(post)) autoRoles.push(post);
+          if (adminEmails.has(nick.toLowerCase())) autoRoles.push("Mod");
+
+          const matchedEmail = adminEmails.get(nick.toLowerCase()) || "";
+          const existing = rosterData.find((m) => String(m.nick || "").trim().toLowerCase() === nick.toLowerCase());
+
+          if (existing) {
+            const prevMeta = parseMemberMeta(existing);
+            const mergedRoles = Array.from(new Set([...prevMeta.roles, ...autoRoles]));
+            await rest(`roster?id=eq.${encodeURIComponent(existing.id)}`, {
+              method: "PATCH",
+              body: JSON.stringify({
+                rank: rank && rank !== "N/A" ? rank : existing.rank,
+                unit: currentSection || existing.unit,
+                role: packRoleList(mergedRoles, post || prevMeta.post),
+                week_p: point || existing.week_p || 0,
+                unfulfilled: packMemberExtra({
+                  email: prevMeta.email || matchedEmail,
+                  discord: discord && discord !== "0" ? discord : prevMeta.discord,
+                  warn: warn || prevMeta.warn,
+                  joinDate: joinDate !== "0" ? joinDate : prevMeta.joinDate,
+                  activity: activity || prevMeta.activity,
+                  status: status !== "0" ? status : prevMeta.status,
+                  note: note && note !== "0" ? note : prevMeta.note
+                })
+              })
+            });
+          } else {
+            await rest("roster", {
+              method: "POST",
+              body: JSON.stringify([{
+                nick,
+                rank: rank !== "N/A" ? rank : "",
+                unit: currentSection,
+                role: packRoleList(autoRoles, post),
+                week_p: point,
+                min_p: 0,
+                unfulfilled: packMemberExtra({
+                  email: matchedEmail,
+                  discord: discord !== "0" ? discord : "",
+                  warn,
+                  joinDate: joinDate !== "0" ? joinDate : todayStr(),
+                  activity,
+                  status: status !== "0" ? status : "정상",
+                  note: note !== "0" ? note : ""
+                })
+              }])
+            });
+          }
+          importedCount++;
+        }
+      }
+
+      statusEl.textContent = `국인체 시트 동기화 완료: 총 ${importedCount}건의 명렬부 인원 데이터가 반영되었습니다.`;
+      await reloadAll();
     }
 
     function renderHome() {
@@ -1205,7 +1561,6 @@
           `;
         }).join("");
       }
-
       renderCalendarInto("calMountHome");
     }
 
@@ -1218,12 +1573,8 @@
 
     async function addNotice() {
       const sub = document.getElementById("noticeType").value;
-      if (sub === "주요 공지" && !canModPlus()) {
-        return alert("주요 공지는 Mod 이상 권한만 작성할 수 있습니다.");
-      }
-      if (sub !== "주요 공지" && !canAuthWrite()) {
-        return alert("훈련 공지는 권한 인증 후 작성할 수 있습니다.");
-      }
+      if (sub === "주요 공지" && !canModPlus()) return alert("주요 공지는 지휘/관리 권한만 작성할 수 있습니다.");
+      if (sub !== "주요 공지" && !canAuthWrite()) return alert("구글 계정 연동 후 작성할 수 있습니다.");
 
       const title = document.getElementById("noticeTitle").value.trim();
       const date = document.getElementById("noticeDate").value || todayStr();
@@ -1236,14 +1587,7 @@
           body: JSON.stringify([{
             category: "공지",
             title,
-            body: encodeDocBody({
-              kind: "공지",
-              sub,
-              author: `${session.nick} (${session.role})`,
-              date,
-              summary: title,
-              detail
-            })
+            body: encodeDocBody({ kind: "공지", sub, author: getAuthorLabel(), date, summary: title, detail })
           }])
         });
         document.getElementById("noticeTitle").value = "";
@@ -1288,7 +1632,7 @@
     }
 
     async function saveSchedule() {
-      if (!canModPlus()) return alert("일정 등록 및 수정은 Mod 이상 권한만 가능합니다.");
+      if (!canModPlus()) return alert("일정 등록 및 수정은 지휘/관리 권한만 가능합니다.");
       const editId = document.getElementById("schedEditId").value.trim();
       const title = document.getElementById("schedTitle").value.trim();
       const date = document.getElementById("schedDate").value || todayStr();
@@ -1299,27 +1643,14 @@
       const payload = {
         category: "일정",
         title,
-        body: encodeDocBody({
-          kind: "일정",
-          sub: "일정",
-          author: `${session.nick} (${session.role})`,
-          date,
-          summary,
-          detail
-        })
+        body: encodeDocBody({ kind: "일정", sub: "일정", author: getAuthorLabel(), date, summary, detail })
       };
 
       try {
         if (editId) {
-          await rest(`docs?id=eq.${encodeURIComponent(editId)}`, {
-            method: "PATCH",
-            body: JSON.stringify(payload)
-          });
+          await rest(`docs?id=eq.${encodeURIComponent(editId)}`, { method: "PATCH", body: JSON.stringify(payload) });
         } else {
-          await rest("docs", {
-            method: "POST",
-            body: JSON.stringify([payload])
-          });
+          await rest("docs", { method: "POST", body: JSON.stringify([payload]) });
         }
         clearScheduleForm();
         await reloadAll();
@@ -1329,7 +1660,7 @@
     }
 
     function fillScheduleEdit(id) {
-      if (!canModPlus()) return alert("일정 수정은 Mod 이상 권한만 가능합니다.");
+      if (!canModPlus()) return alert("일정 수정은 지휘/관리 권한만 가능합니다.");
       const raw = docsData.find((x) => String(x.id) === String(id));
       if (!raw) return;
       const item = parseDoc(raw);
@@ -1369,7 +1700,6 @@
           </div>
         `;
       }).join("");
-
       renderCalendarInto("calMountSchedule");
     }
 
@@ -1398,9 +1728,7 @@
       const dows = ["일", "월", "화", "수", "목", "금", "토"];
 
       let cells = dows.map((w) => `<div class="cal-dow">${w}</div>`).join("");
-      for (let i = 0; i < firstDay; i++) {
-        cells += `<div class="cal-day empty"></div>`;
-      }
+      for (let i = 0; i < firstDay; i++) cells += `<div class="cal-day empty"></div>`;
       for (let day = 1; day <= lastDate; day++) {
         const mm = String(calMonth + 1).padStart(2, "0");
         const dd = String(day).padStart(2, "0");
@@ -1442,7 +1770,7 @@
     }
 
     async function addRequest() {
-      if (!canAuthWrite()) return alert("인증된 인원만 요청을 작성할 수 있습니다.");
+      if (!canAuthWrite()) return alert("구글 계정 연동 후 요청을 작성할 수 있습니다.");
       const sub = document.getElementById("reqCategory").value;
       const title = document.getElementById("reqTitle").value.trim();
       const date = document.getElementById("reqDate").value || todayStr();
@@ -1455,17 +1783,7 @@
           body: JSON.stringify([{
             category: "요청",
             title,
-            body: encodeDocBody({
-              kind: "요청",
-              sub,
-              author: `${session.nick} (${session.role})`,
-              date,
-              summary: title,
-              detail,
-              approved: false,
-              processed: false,
-              processedBy: ""
-            })
+            body: encodeDocBody({ kind: "요청", sub, author: getAuthorLabel(), date, summary: title, detail, approved: false, processed: false, processedBy: "" })
           }])
         });
         document.getElementById("reqTitle").value = "";
@@ -1512,7 +1830,7 @@
     }
 
     async function addReport() {
-      if (!canAuthWrite()) return alert("인증된 인원만 보고서를 작성할 수 있습니다.");
+      if (!canAuthWrite()) return alert("구글 계정 연동 후 보고서를 작성할 수 있습니다.");
       const sub = document.getElementById("repCategory").value;
       const title = document.getElementById("repTitle").value.trim();
       const date = document.getElementById("repDate").value || todayStr();
@@ -1525,17 +1843,7 @@
           body: JSON.stringify([{
             category: "보고서",
             title,
-            body: encodeDocBody({
-              kind: "보고서",
-              sub,
-              author: `${session.nick} (${session.role})`,
-              date,
-              summary: title,
-              detail,
-              approved: false,
-              processed: false,
-              processedBy: ""
-            })
+            body: encodeDocBody({ kind: "보고서", sub, author: getAuthorLabel(), date, summary: title, detail, approved: false, processed: false, processedBy: "" })
           }])
         });
         document.getElementById("repTitle").value = "";
@@ -1576,7 +1884,7 @@
     }
 
     async function addLinkDoc() {
-      if (!canAuthWrite()) return alert("인증된 인원만 문서를 등록할 수 있습니다.");
+      if (!canAuthWrite()) return alert("구글 계정 연동 후 문서를 등록할 수 있습니다.");
       const title = document.getElementById("linkDocTitle").value.trim();
       const date = document.getElementById("linkDocDate").value || todayStr();
       const url = document.getElementById("linkDocUrl").value.trim();
@@ -1590,15 +1898,7 @@
           body: JSON.stringify([{
             category: "문서링크",
             title,
-            body: encodeDocBody({
-              kind: "문서링크",
-              sub: "문서",
-              author: `${session.nick} (${session.role})`,
-              date,
-              summary: title,
-              detail: safeUrl,
-              url: safeUrl
-            })
+            body: encodeDocBody({ kind: "문서링크", sub: "문서", author: getAuthorLabel(), date, summary: title, detail: safeUrl, url: safeUrl })
           }])
         });
         document.getElementById("linkDocTitle").value = "";
@@ -1630,14 +1930,10 @@
     }
 
     async function setWorkflowFlag(id, flag) {
-      if (!canModPlus()) return alert("관리패널 작업은 Mod 이상 권한만 가능합니다.");
+      if (!canModPlus()) return alert("관리패널 권한이 필요합니다.");
       const raw = docsData.find((x) => String(x.id) === String(id));
       if (!raw) return;
       const cur = parseDoc(raw);
-
-      const nextApproved = flag === "approve" ? true : cur.approved;
-      const nextProcessed = flag === "process" ? true : cur.processed;
-      const nextProcessor = flag === "process" ? `${session.nick} (${session.role})` : cur.processedBy;
 
       try {
         await rest(`docs?id=eq.${encodeURIComponent(id)}`, {
@@ -1651,9 +1947,9 @@
               summary: cur.summary,
               detail: cur.detail,
               url: cur.url,
-              approved: nextApproved,
-              processed: nextProcessed,
-              processedBy: nextProcessor
+              approved: flag === "approve" ? true : cur.approved,
+              processed: flag === "process" ? true : cur.processed,
+              processedBy: flag === "process" ? getAuthorLabel() : cur.processedBy
             })
           })
         });
@@ -1663,30 +1959,69 @@
       }
     }
 
+    function addNewFormRole() {
+      const val = document.getElementById("inRolePicker").value;
+      if (!val) return;
+      if (!canGrantTargetRole(val)) {
+        return alert(val === "Admin" ? "Admin 권한은 소유자만 지급할 수 있습니다." : "Mod 권한은 소유자 또는 Admin만 지급할 수 있습니다.");
+      }
+      if (!newFormRoles.includes(val)) newFormRoles.push(val);
+      renderNewFormRoles();
+    }
+
+    function removeNewFormRole(roleName) {
+      newFormRoles = newFormRoles.filter((r) => r !== roleName);
+      renderNewFormRoles();
+    }
+
+    function renderNewFormRoles() {
+      const box = document.getElementById("inSelectedRoles");
+      if (!box) return;
+      if (!newFormRoles.length) {
+        box.innerHTML = `<span class="meta">추가된 역할·권한 없음 (일반 인원)</span>`;
+        return;
+      }
+      box.innerHTML = newFormRoles.map((r) => {
+        const isPerm = r === "Admin" || r === "Mod";
+        return `<span class="role-pill ${isPerm ? "perm" : ""}">${esc(r)} <button type="button" onclick="removeNewFormRole('${esc(r)}')">×</button></span>`;
+      }).join("");
+    }
+
     async function addMember() {
       if (!canModPlus()) return alert("관리패널 권한이 필요합니다.");
+      const email = document.getElementById("inEmail").value.trim().toLowerCase();
       const nick = document.getElementById("inNick").value.trim();
-      if (!nick) return alert("닉네임을 입력해 주세요.");
+      if (!email || !email.includes("@")) return alert("계정 식별용 구글 이메일을 입력해 주세요.");
+      if (!nick) return alert("로블록스 닉네임을 입력해 주세요.");
 
-      const role = document.getElementById("inRole").value;
-      const perm = document.getElementById("inPerm").value;
+      const foundRank = newFormRoles.find((r) => RANK_SET.has(r)) || "";
+      const unit = document.getElementById("inUnit").value.trim() || (newFormRoles.find((r) => !RANK_SET.has(r) && r !== "Admin" && r !== "Mod") || "");
       const post = document.getElementById("inPost").value.trim();
-      const unit = document.getElementById("inUnit").value.trim() || role;
 
       try {
         await rest("roster", {
           method: "POST",
           body: JSON.stringify([{
             nick,
-            rank: document.getElementById("inRank").value.trim(),
+            rank: foundRank,
             unit,
-            role: packRoleMeta(role, perm, post),
+            role: packRoleList(newFormRoles, post),
             week_p: Number(document.getElementById("inWeekP").value || 0),
             min_p: Number(document.getElementById("inMinP").value || 0),
-            unfulfilled: packMemberExtra(0, todayStr())
+            unfulfilled: packMemberExtra({
+              email,
+              discord: document.getElementById("inDiscord").value.trim(),
+              warn: 0,
+              joinDate: todayStr(),
+              activity: 0,
+              status: "정상",
+              note: ""
+            })
           }])
         });
-        ["inNick", "inRank", "inUnit", "inPost", "inWeekP", "inMinP"].forEach((id) => (document.getElementById(id).value = ""));
+        ["inEmail", "inNick", "inDiscord", "inUnit", "inPost", "inWeekP", "inMinP"].forEach((id) => (document.getElementById(id).value = ""));
+        newFormRoles = [];
+        renderNewFormRoles();
         await reloadAll();
       } catch (e) {
         alert("인원 등록 실패: " + e.message);
@@ -1694,7 +2029,34 @@
     }
 
     function toggleMemberEdit(id) {
-      editingMemberId = editingMemberId === id ? null : id;
+      if (editingMemberId === id) {
+        editingMemberId = null;
+      } else {
+        editingMemberId = id;
+        const m = rosterData.find((x) => String(x.id) === String(id));
+        if (m) editFormRolesMap[id] = [...parseMemberMeta(m).roles];
+      }
+      renderRosterAdmin();
+    }
+
+    function addEditMemberRole(id) {
+      const sel = document.getElementById(`e_role_pick_${id}`);
+      if (!sel) return;
+      const val = sel.value;
+      if (!canGrantTargetRole(val)) {
+        return alert(val === "Admin" ? "Admin 권한은 소유자만 지급할 수 있습니다." : "Mod 권한은 소유자 또는 Admin만 지급할 수 있습니다.");
+      }
+      const list = editFormRolesMap[id] || [];
+      if (!list.includes(val)) list.push(val);
+      editFormRolesMap[id] = list;
+      renderRosterAdmin();
+    }
+
+    function removeEditMemberRole(id, roleName) {
+      if (!canGrantTargetRole(roleName)) {
+        return alert(roleName === "Admin" ? "Admin 권한은 소유자만 회수할 수 있습니다." : "Mod 권한은 소유자 또는 Admin만 회수할 수 있습니다.");
+      }
+      editFormRolesMap[id] = (editFormRolesMap[id] || []).filter((r) => r !== roleName);
       renderRosterAdmin();
     }
 
@@ -1732,12 +2094,14 @@
       if (!canModPlus()) return alert("관리패널 권한이 필요합니다.");
       const raw = rosterData.find((x) => String(x.id) === String(id));
       if (!raw) return;
-      const extra = parseMemberExtra(raw);
+      const prevMeta = parseMemberMeta(raw);
+
+      const email = document.getElementById(`e_email_${id}`).value.trim().toLowerCase();
       const nick = document.getElementById(`e_nick_${id}`).value.trim();
       if (!nick) return alert("닉네임은 비워둘 수 없습니다.");
 
-      const role = document.getElementById(`e_role_${id}`).value;
-      const perm = document.getElementById(`e_perm_${id}`).value;
+      const nextRoles = editFormRolesMap[id] || prevMeta.roles;
+      const foundRank = nextRoles.find((r) => RANK_SET.has(r)) || raw.rank || "";
       const post = document.getElementById(`e_post_${id}`).value.trim();
 
       try {
@@ -1745,12 +2109,16 @@
           method: "PATCH",
           body: JSON.stringify({
             nick,
-            rank: document.getElementById(`e_rank_${id}`).value.trim(),
-            unit: document.getElementById(`e_unit_${id}`).value.trim() || role,
-            role: packRoleMeta(role, perm, post),
+            rank: foundRank,
+            unit: document.getElementById(`e_unit_${id}`).value.trim(),
+            role: packRoleList(nextRoles, post),
             week_p: Number(document.getElementById(`e_wp_${id}`).value || 0),
             min_p: Number(document.getElementById(`e_mp_${id}`).value || 0),
-            unfulfilled: packMemberExtra(extra.warn, extra.joinDate)
+            unfulfilled: packMemberExtra({
+              ...prevMeta,
+              email,
+              discord: document.getElementById(`e_disc_${id}`).value.trim()
+            })
           })
         });
         editingMemberId = null;
@@ -1761,8 +2129,8 @@
     }
 
     async function delMember(id) {
-      if (!canDeleteMember()) return alert("인원 삭제는 Admin 또는 Mod만 가능합니다.");
-      if (!confirm("이 인원을 삭제할까요?")) return;
+      if (!canDeleteMember()) return alert("인원 삭제는 소유자, Admin 또는 Mod만 가능합니다.");
+      if (!confirm("이 인원 및 연결된 계정 역할을 삭제할까요?")) return;
       try {
         await rest(`roster?id=eq.${encodeURIComponent(id)}`, { method: "DELETE" });
         if (String(editingMemberId) === String(id)) editingMemberId = null;
@@ -1777,16 +2145,16 @@
       const listEl = document.getElementById("rosterAdminList");
       if (!msgEl || !listEl) return;
 
-      msgEl.textContent = `총 ${rosterData.length}명`;
+      msgEl.textContent = `총 ${rosterData.length}명 (구글 계정 기준 영구 유지)`;
       const q = (document.getElementById("searchRoster")?.value || "").trim().toLowerCase();
       const rf = document.getElementById("filterRole")?.value || "";
 
       const list = rosterData.filter((m) => {
-        const meta = parseRoleMeta(m.role, m.unit);
-        if (rf && meta.role !== rf) return false;
+        const meta = parseMemberMeta(m);
+        if (rf && !meta.roles.includes(rf)) return false;
         if (onlyDeficit && !isMemberDeficit(m)) return false;
         if (!q) return true;
-        return [m.nick, m.rank, m.unit, meta.role, meta.perm, meta.post].some((v) => String(v || "").toLowerCase().includes(q));
+        return [m.nick, m.rank, m.unit, meta.email, meta.discord, meta.post, ...meta.roles].some((v) => String(v || "").toLowerCase().includes(q));
       });
 
       if (!list.length) {
@@ -1795,23 +2163,36 @@
       }
 
       const delOk = canDeleteMember();
+      const pickerOptions = ROLE_GROUPS.map((g) => `
+        <optgroup label="${esc(g.label)}">
+          ${g.items.map((r) => `<option value="${esc(r)}">${esc(r)}</option>`).join("")}
+        </optgroup>
+      `).join("");
+
       listEl.innerHTML = list.map((m) => {
-        const meta = parseRoleMeta(m.role, m.unit);
+        const meta = parseMemberMeta(m);
         const w = Number(m.week_p || 0);
         const min = Number(m.min_p || 0);
         const deficit = isMemberDeficit(m);
         const st = min > 0 ? (deficit ? "미달" : "충족") : "일반";
         const open = String(editingMemberId) === String(m.id);
+        const editRoles = open ? (editFormRolesMap[m.id] || meta.roles) : meta.roles;
+
+        const roleChips = meta.roles.length
+          ? meta.roles.map((r) => {
+              const cls = r === "Admin" ? "chip-bad" : r === "Mod" ? "chip-purple" : RANK_SET.has(r) ? "chip-gold" : "chip-cyan";
+              return `<span class="chip ${cls}">${esc(r)}</span>`;
+            }).join("")
+          : `<span class="chip chip-cyan">일반 인원</span>`;
 
         return `
           <div class="item-box">
             <div class="item-head">
               <div>
                 <strong>${esc(m.nick)}</strong>
-                <span class="chip chip-cyan">${esc(m.rank || "계급미상")}</span>
-                <span class="chip chip-gold">${esc(meta.role)}</span>
-                <span class="chip chip-purple">${esc(meta.perm)}</span>
-                <div class="meta" style="margin-top:2px;">${esc(m.unit || "-")}${meta.post ? " · " + esc(meta.post) : ""}</div>
+                ${meta.email ? `<span class="meta"> · ${esc(meta.email)}</span>` : `<span class="chip chip-gold">계정 미연결</span>`}
+                <div style="margin-top:4px;">${roleChips}</div>
+                <div class="meta" style="margin-top:3px;">소속: ${esc(m.unit || "-")}${meta.post ? " · 직책: " + esc(meta.post) : ""}${meta.discord ? " · 디코: " + esc(meta.discord) : ""}</div>
               </div>
               <div style="text-align:right;">
                 <strong>${w}${min > 0 ? " / " + min : ""}점</strong>
@@ -1824,32 +2205,47 @@
               <button class="btn btn-ok btn-sm" onclick="modMemberPt(${m.id}, ${w}, 5)">+5점</button>
               <button class="btn btn-ghost btn-sm" onclick="modMemberPt(${m.id}, ${w}, -1)">-1점</button>
               <button class="btn btn-ghost btn-sm" onclick="setDirectMemberPt(${m.id}, ${w})">직접입력</button>
-              <button class="btn btn-ghost btn-sm" onclick="toggleMemberEdit(${m.id})">${open ? "닫기" : "역할·정보 수정"}</button>
+              <button class="btn btn-ghost btn-sm" onclick="toggleMemberEdit(${m.id})">${open ? "닫기" : "복수 역할·권한 관리"}</button>
               <button class="btn btn-bad btn-sm" onclick="delMember(${m.id})" ${delOk ? "" : "disabled"}>삭제</button>
             </div>
 
             <div class="drawer ${open ? "open" : ""}">
               <div class="grid grid-3">
-                <div><label>닉네임</label><input id="e_nick_${m.id}" value="${esc(m.nick)}" /></div>
-                <div><label>계급</label><input id="e_rank_${m.id}" value="${esc(m.rank || "")}" /></div>
-                <div><label>소속</label><input id="e_unit_${m.id}" value="${esc(m.unit || "")}" /></div>
+                <div><label>구글 이메일 (계정 고정)</label><input id="e_email_${m.id}" value="${esc(meta.email)}" placeholder="member@gmail.com" /></div>
+                <div><label>로블록스 닉네임</label><input id="e_nick_${m.id}" value="${esc(m.nick)}" /></div>
+                <div><label>디스코드 닉네임</label><input id="e_disc_${m.id}" value="${esc(meta.discord)}" /></div>
+                <div><label>소속 부대/기관</label><input id="e_unit_${m.id}" value="${esc(m.unit || "")}" /></div>
+                <div><label>직책 / 보직</label><input id="e_post_${m.id}" value="${esc(meta.post || "")}" /></div>
                 <div>
-                  <label>역할</label>
-                  <select id="e_role_${m.id}">
-                    ${ROLES.map((r) => `<option value="${r}" ${meta.role === r ? "selected" : ""}>${r}</option>`).join("")}
-                  </select>
+                  <label>주간 / 목표 포인트</label>
+                  <div style="display:flex; gap:6px;">
+                    <input id="e_wp_${m.id}" type="number" step="0.5" value="${w}" />
+                    <input id="e_mp_${m.id}" type="number" step="0.5" value="${min}" />
+                  </div>
                 </div>
-                <div>
-                  <label>권한</label>
-                  <select id="e_perm_${m.id}">
-                    ${PERMS.map((p) => `<option value="${p}" ${meta.perm === p ? "selected" : ""}>${p}</option>`).join("")}
-                  </select>
-                </div>
-                <div><label>보직</label><input id="e_post_${m.id}" value="${esc(meta.post || "")}" /></div>
-                <div><label>주간 포인트</label><input id="e_wp_${m.id}" type="number" step="0.5" value="${w}" /></div>
-                <div><label>기준 포인트</label><input id="e_mp_${m.id}" type="number" step="0.5" value="${min}" /></div>
               </div>
-              <button class="btn btn-sm" onclick="saveMemberEdit(${m.id})">변경사항 저장</button>
+
+              <div class="grid">
+                <div>
+                  <label>역할·권한 추가</label>
+                  <div style="display:flex; gap:6px;">
+                    <select id="e_role_pick_${m.id}">${pickerOptions}</select>
+                    <button type="button" class="btn btn-ghost btn-sm" onclick="addEditMemberRole(${m.id})">+ 부여</button>
+                  </div>
+                </div>
+                <div>
+                  <label>보유 중인 복수 역할·권한 (× 클릭 시 회수)</label>
+                  <div class="role-tag-wrap">
+                    ${
+                      editRoles.length
+                        ? editRoles.map((r) => `<span class="role-pill ${r === "Admin" || r === "Mod" ? "perm" : ""}">${esc(r)} <button type="button" onclick="removeEditMemberRole(${m.id}, '${esc(r)}')">×</button></span>`).join("")
+                        : `<span class="meta">일반 인원</span>`
+                    }
+                  </div>
+                </div>
+              </div>
+
+              <button class="btn btn-sm" onclick="saveMemberEdit(${m.id})">계정 역할·정보 영구 저장</button>
             </div>
           </div>
         `;
@@ -1903,11 +2299,11 @@
         return;
       }
       sel.innerHTML = rosterData.map((m) => `<option value="${m.id}">${esc(m.nick)} (${esc(m.rank || "계급미상")})</option>`).join("");
+      const mine = getCurrentMemberRecord();
       if (prev && rosterData.some((m) => String(m.id) === String(prev))) {
         sel.value = prev;
-      } else if (session.ok && session.nick) {
-        const match = rosterData.find((m) => String(m.nick || "").toLowerCase() === session.nick.toLowerCase());
-        if (match) sel.value = String(match.id);
+      } else if (mine) {
+        sel.value = String(mine.id);
       }
     }
 
@@ -1921,7 +2317,7 @@
         return;
       }
 
-      const extra = parseMemberExtra(m);
+      const meta = parseMemberMeta(m);
       const curP = Number(m.week_p || 0);
       const targetP = Number(m.min_p || 0);
       const remainP = targetP > 0 ? Math.max(0, targetP - curP) : 0;
@@ -1929,16 +2325,20 @@
 
       document.getElementById("profWeekP").value = curP;
       document.getElementById("profMinP").value = targetP;
-      document.getElementById("profWarn").value = extra.warn;
-      document.getElementById("profJoinDate").value = extra.joinDate;
+      document.getElementById("profWarn").value = meta.warn;
+      document.getElementById("profJoinDate").value = meta.joinDate;
+
+      const roleChips = meta.roles.length
+        ? meta.roles.map((r) => `<span class="chip ${r === "Admin" ? "chip-bad" : r === "Mod" ? "chip-purple" : "chip-cyan"}">${esc(r)}</span>`).join("")
+        : `<span class="chip chip-cyan">일반 인원</span>`;
 
       box.innerHTML = `
         <div class="item-box">
           <div class="item-head">
             <div>
               <strong style="font-size:1.05rem;">${esc(m.nick)}</strong>
-              <span class="chip chip-cyan">${esc(m.rank || "계급미상")}</span>
-              <span class="chip chip-gold">${esc(m.unit || "소속 미지정")}</span>
+              <span class="meta">${meta.email ? ` · ${esc(meta.email)}` : ""}</span>
+              <div style="margin-top:4px;">${roleChips}</div>
             </div>
             <div class="meta">진급 달성률: <strong>${pct}%</strong></div>
           </div>
@@ -1961,11 +2361,11 @@
             </div>
             <div class="p-box">
               <div class="p-label">경고 횟수</div>
-              <div class="p-val" style="color:${extra.warn > 0 ? "var(--bad)" : "var(--ok)"}">${extra.warn}회</div>
+              <div class="p-val" style="color:${meta.warn > 0 ? "var(--bad)" : "var(--ok)"}">${meta.warn}회</div>
             </div>
             <div class="p-box">
-              <div class="p-label">전입일</div>
-              <div class="p-val">${esc(extra.joinDate)}</div>
+              <div class="p-label">입대일 / 전입일</div>
+              <div class="p-val">${esc(meta.joinDate)}</div>
             </div>
           </div>
         </div>
@@ -1973,9 +2373,14 @@
     }
 
     async function saveProfileData() {
-      if (!canAuthWrite()) return alert("인증된 인원만 프로필 정보를 저장할 수 있습니다.");
+      if (!canAuthWrite()) return alert("구글 계정 연동 후 프로필 정보를 저장할 수 있습니다.");
       const id = document.getElementById("profileMemberSelect").value;
-      if (!id) return;
+      const m = rosterData.find((x) => String(x.id) === String(id));
+      if (!m) return;
+
+      const meta = parseMemberMeta(m);
+      const isMine = meta.email && currentAccount.email && meta.email === currentAccount.email.toLowerCase();
+      if (!isMine && !canModPlus()) return alert("본인 프로필 또는 지휘/관리 권한자만 수정할 수 있습니다.");
 
       const weekP = Number(document.getElementById("profWeekP").value || 0);
       const minP = Number(document.getElementById("profMinP").value || 0);
@@ -1988,7 +2393,7 @@
           body: JSON.stringify({
             week_p: weekP,
             min_p: minP,
-            unfulfilled: packMemberExtra(warn, joinDate)
+            unfulfilled: packMemberExtra({ ...meta, warn, joinDate })
           })
         });
         await reloadAll();
@@ -2018,6 +2423,8 @@
         .replace(/"/g, "&quot;");
     }
 
+    initRoleSelectors();
+    window.addEventListener("load", initGoogleOAuth);
     reloadAll();
   </script>
 </body>
