@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>총무력부 인사정보체계 || Ministry of Defense AHRAS</title>
-  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
     :root {
       --bg: #070a10;
@@ -44,6 +43,7 @@
     }
 
     .wrap { max-width: 1020px; margin: 0 auto; }
+    .auth-wrap { max-width: 480px; margin: 24px auto 0; }
 
     .top-header {
       background: linear-gradient(155deg, rgba(22, 31, 47, 0.98), rgba(12, 17, 27, 0.98));
@@ -116,27 +116,10 @@
       border-radius: 999px;
       font-size: 0.74rem;
       font-weight: 700;
-      background: rgba(148, 163, 184, 0.14);
-      color: #cbd5e1;
-      border: 1px solid var(--line-hi);
-    }
-
-    .auth-pill.active {
       background: var(--accent-bg);
       color: var(--accent);
-      border-color: rgba(56, 189, 248, 0.35);
+      border: 1px solid rgba(56, 189, 248, 0.35);
     }
-
-    .auth-drawer {
-      display: none;
-      margin-top: 10px;
-      padding: 12px;
-      border-radius: 12px;
-      background: var(--panel-3);
-      border: 1px solid var(--line-hi);
-    }
-
-    .auth-drawer.open { display: block; }
 
     .main-tabs {
       display: flex;
@@ -201,9 +184,11 @@
       .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
 
+    .field { margin-bottom: 10px; }
+
     label {
       display: block;
-      font-size: 0.72rem;
+      font-size: 0.74rem;
       color: var(--muted);
       margin-bottom: 4px;
       font-weight: 600;
@@ -233,16 +218,17 @@
       align-items: center;
       justify-content: center;
       gap: 5px;
-      padding: 8px 13px;
+      padding: 9px 14px;
       border-radius: 10px;
       border: 1px solid transparent;
       background: linear-gradient(180deg, #3b82f6, #2563eb);
       color: #fff;
       font-weight: 700;
-      font-size: 0.82rem;
+      font-size: 0.83rem;
       cursor: pointer;
     }
 
+    .btn-block { width: 100%; }
     .btn:disabled { opacity: 0.42; cursor: not-allowed; }
     .btn-ghost { background: rgba(148, 163, 184, 0.12); color: var(--ink); border-color: var(--line-hi); }
     .btn-ok { background: var(--ok-bg); color: #86efac; border-color: rgba(34, 197, 94, 0.35); }
@@ -252,6 +238,12 @@
 
     .toolbar { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
     .meta { font-size: 0.78rem; color: var(--muted); }
+
+    .divider-box {
+      margin: 14px 0;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+    }
 
     .sub-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
 
@@ -479,7 +471,78 @@
   </style>
 </head>
 <body>
-  <div class="wrap">
+  <!-- 첫 화면: 로그인 및 아래 회원가입 -->
+  <div id="gateScreen" class="auth-wrap">
+    <div class="top-header" style="margin-bottom:12px;">
+      <div class="brand-row">
+        <div class="brand-left">
+          <div class="emblem" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+              <path d="M12 2L4 5.5V11.5C4 16.8 7.4 21.1 12 22.5C16.6 21.1 20 16.8 20 11.5V5.5L12 2Z" stroke="#38bdf8" stroke-width="1.8" fill="rgba(56,189,248,0.14)"/>
+              <path d="M12 6.5L13.5 10L17.2 10.3L14.3 12.7L15.2 16.4L12 14.4L8.8 16.4L9.7 12.7L6.8 10.3L10.5 10L12 6.5Z" fill="#f59e0b"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="main-title">총무력부 인사정보체계</h1>
+            <div class="sub-title">Ministry of Defense AHRAS · 본인 인증 접속</div>
+          </div>
+        </div>
+        <div id="gateConnBadge" class="conn-badge">
+          <span class="conn-dot"></span>
+          <span id="gateConnText">연결 확인 중</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head" style="margin-bottom:8px;">
+        <h2 class="card-title">로그인</h2>
+        <span class="meta">계정 도용 방지를 위해 비밀번호를 확인합니다</span>
+      </div>
+      <div class="field">
+        <label>구글 이메일 *</label>
+        <input id="loginEmail" type="email" placeholder="example@gmail.com" autocomplete="username" />
+      </div>
+      <div class="field">
+        <label>비밀번호 *</label>
+        <input id="loginPw" type="password" placeholder="계정 비밀번호 입력" autocomplete="current-password" />
+      </div>
+      <button type="button" class="btn btn-block" onclick="loginAccount()">로그인</button>
+
+      <div class="divider-box">
+        <div class="card-head" style="margin-bottom:8px;">
+          <h2 class="card-title">회원가입하기</h2>
+          <span class="meta">처음 접속하는 인원은 계정을 등록하세요</span>
+        </div>
+        <div class="field">
+          <label>구글 이메일 *</label>
+          <input id="regEmail" type="email" placeholder="example@gmail.com" />
+        </div>
+        <div class="field">
+          <label>로블록스 닉네임 *</label>
+          <input id="regNick" placeholder="본인 로블록스 닉네임" />
+        </div>
+        <div class="field">
+          <label>디스코드 닉네임 (선택)</label>
+          <input id="regDiscord" placeholder="디스코드 닉네임" />
+        </div>
+        <div class="grid">
+          <div>
+            <label>비밀번호 설정 (4자 이상) *</label>
+            <input id="regPw" type="password" placeholder="비밀번호 입력" autocomplete="new-password" />
+          </div>
+          <div>
+            <label>비밀번호 확인 *</label>
+            <input id="regPw2" type="password" placeholder="비밀번호 재입력" autocomplete="new-password" />
+          </div>
+        </div>
+        <button type="button" class="btn btn-ok btn-block" onclick="registerAccount()">회원가입하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 로그인 후 포털 본문 -->
+  <div id="portalScreen" class="wrap" style="display:none;">
     <header class="top-header">
       <div class="brand-row">
         <div class="brand-left">
@@ -491,7 +554,7 @@
           </div>
           <div>
             <h1 class="main-title">총무력부 인사정보체계 || Ministry of Defense AHRAS</h1>
-            <div class="sub">국인체 시트 연동 · 구글 계정 영구 역할/권한 · 행정·결재·인사 통합 포털</div>
+            <div class="sub-title">국인체 시트 연동 · 계정별 비밀번호 보호 · 행정·결재·인사 통합 포털</div>
           </div>
         </div>
         <div id="connBadge" class="conn-badge">
@@ -502,38 +565,12 @@
 
       <div class="auth-strip">
         <div class="toolbar">
-          <span class="meta">구글 계정:</span>
-          <span id="authPill" class="auth-pill">미연동 (열람 전용)</span>
+          <span class="meta">접속 계정:</span>
+          <span id="authPill" class="auth-pill">인증 확인 중</span>
         </div>
         <div class="toolbar">
           <button class="btn btn-ghost btn-sm" onclick="reloadAll()">새로고침</button>
-          <button class="btn btn-ghost btn-sm" onclick="toggleAuth()">구글 계정 연동</button>
-          <button id="lockBtn" class="btn btn-bad btn-sm" onclick="logoutGoogleAccount()" style="display:none;">연동 해제</button>
-        </div>
-      </div>
-
-      <div id="authDrawer" class="auth-drawer">
-        <div class="meta" style="margin-bottom:8px;">
-          구글 계정(이메일)을 연동하면 브라우저를 나가거나 재접속해도 계정에 부여된 <strong>모든 복수 역할과 권한</strong>이 그대로 유지됩니다.
-        </div>
-        <div id="gSignInBtnWrap" style="margin-bottom:8px;"></div>
-        <div class="grid grid-3" style="margin-bottom:8px;">
-          <div>
-            <label>구글 이메일 *</label>
-            <input id="authEmail" type="email" placeholder="example@gmail.com" />
-          </div>
-          <div>
-            <label>로블록스 닉네임 *</label>
-            <input id="authNick" placeholder="닉네임 입력" />
-          </div>
-          <div>
-            <label>디스코드 닉네임 (선택)</label>
-            <input id="authDiscord" placeholder="디스코드 닉네임" />
-          </div>
-        </div>
-        <div class="toolbar">
-          <button class="btn btn-sm" onclick="connectGoogleAccount()">계정 연동 및 불러오기</button>
-          <button class="btn btn-ghost btn-sm" onclick="toggleAuth(false)">닫기</button>
+          <button class="btn btn-bad btn-sm" onclick="logoutAccount()">로그아웃</button>
         </div>
       </div>
     </header>
@@ -570,7 +607,7 @@
       <div class="card">
         <div class="card-head">
           <h2 class="card-title">공지 작성</h2>
-          <span class="meta">주요 공지: Mod+ 작성 가능 · 훈련 공지: 구글 계정 연동 인원 작성 가능</span>
+          <span class="meta">주요 공지: Mod+ 작성 가능 · 훈련 공지: 인증 인원 작성 가능</span>
         </div>
         <div class="grid grid-3">
           <div>
@@ -656,7 +693,7 @@
     <section id="pageRequest" class="page">
       <div class="card">
         <div class="card-head">
-          <h2 class="card-title">요청 작성 (구글 계정 연동 인원 가능)</h2>
+          <h2 class="card-title">요청 작성</h2>
         </div>
         <div class="grid grid-3">
           <div>
@@ -701,7 +738,7 @@
     <section id="pageReport" class="page">
       <div class="card">
         <div class="card-head">
-          <h2 class="card-title">보고서 작성 (구글 계정 연동 인원 가능)</h2>
+          <h2 class="card-title">보고서 작성</h2>
         </div>
         <div class="grid grid-3">
           <div>
@@ -766,7 +803,7 @@
     <section id="pageAdmin" class="page">
       <div id="adminLockedNotice" class="card">
         <div class="empty-msg">
-          관리패널은 접근이 제한되어 있습니다. 상단 <strong>[구글 계정 연동]</strong>에서 <strong>Admin · Mod · 지휘/참모 권한</strong>이 부여된 구글 계정으로 접속해 주세요.
+          관리패널은 접근이 제한되어 있습니다. <strong>Admin · Mod · 지휘/참모 권한</strong>이 부여된 계정으로 로그인해 주세요.
         </div>
       </div>
 
@@ -811,7 +848,7 @@
             </div>
             <div>
               <label>로블록스 닉네임 *</label>
-              <input id="inNick" placeholder="예: yeangheonung2013" />
+              <input id="inNick" placeholder="로블록스 닉네임" />
             </div>
             <div>
               <label>디스코드 닉네임</label>
@@ -902,7 +939,6 @@
     const SB_URL = "https://pruhxetkfojxhqhrclry.supabase.co";
     const SB_KEY = "sb_publishable__cStAHBk_CcRUcOASHLHHA_AOzqikTd";
     const SHEET_ID = "1Em_2GEzalSZklSWf-hON7mUhHdqA9wQ9hUn2liXfOhY";
-    const GOOGLE_CLIENT_ID = "";
 
     const OWNER_EMAILS = new Set(["superearth0311@gmail.com"]);
 
@@ -939,7 +975,7 @@
 
     const todayStr = () => new Date().toISOString().slice(0, 10);
 
-    let currentAccount = loadSavedAccount();
+    let currentAccount = loadSavedSession();
     let rosterData = [];
     let docsData = [];
 
@@ -956,9 +992,24 @@
     let calMonth = new Date().getMonth();
     let selectedCalDate = todayStr();
 
-    function loadSavedAccount() {
+    async function hashPassword(pw, email) {
+      const salt = String(email || "").trim().toLowerCase();
+      const input = `${salt}::${String(pw || "")}`;
+      if (window.crypto && window.crypto.subtle) {
+        const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(input));
+        return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+      }
+      let h = 2166136261;
+      for (let i = 0; i < input.length; i++) {
+        h ^= input.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return "fnv_" + (h >>> 0).toString(16);
+    }
+
+    function loadSavedSession() {
       try {
-        const raw = localStorage.getItem("ahras_google_account_v2");
+        const raw = sessionStorage.getItem("ahras_auth_session_v1");
         if (!raw) return null;
         const obj = JSON.parse(raw);
         return obj && obj.email ? obj : null;
@@ -967,46 +1018,31 @@
       }
     }
 
-    function saveAccountLocal(acc) {
-      if (!acc) localStorage.removeItem("ahras_google_account_v2");
-      else localStorage.setItem("ahras_google_account_v2", JSON.stringify(acc));
+    function saveSession(acc) {
+      if (!acc) sessionStorage.removeItem("ahras_auth_session_v1");
+      else sessionStorage.setItem("ahras_auth_session_v1", JSON.stringify(acc));
     }
 
-    function initGoogleOAuth() {
-      if (!GOOGLE_CLIENT_ID || !window.google || !google.accounts || !google.accounts.id) return;
-      google.accounts.id.initialize({
-        client_id: GOOGLE_CLIENT_ID,
-        callback: (resp) => {
-          try {
-            const payload = JSON.parse(atob(resp.credential.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
-            if (payload && payload.email) {
-              document.getElementById("authEmail").value = payload.email;
-              if (!document.getElementById("authNick").value.trim() && payload.name) {
-                document.getElementById("authNick").value = payload.name;
-              }
-              connectGoogleAccount();
-            }
-          } catch {}
-        }
-      });
-      const wrap = document.getElementById("gSignInBtnWrap");
-      if (wrap) google.accounts.id.renderButton(wrap, { theme: "filled_black", size: "medium", width: 240 });
+    function syncGateScreen() {
+      const authed = Boolean(currentAccount && currentAccount.email);
+      document.getElementById("gateScreen").style.display = authed ? "none" : "block";
+      document.getElementById("portalScreen").style.display = authed ? "block" : "none";
     }
 
     function isOwnerUser() {
       if (!currentAccount) return false;
-      const em = String(currentAccount.email || "").trim().toLowerCase();
-      return OWNER_EMAILS.has(em);
+      return OWNER_EMAILS.has(String(currentAccount.email || "").trim().toLowerCase());
+    }
+
+    function findMemberByEmail(email) {
+      const em = String(email || "").trim().toLowerCase();
+      if (!em) return null;
+      return rosterData.find((m) => parseMemberMeta(m).email === em) || null;
     }
 
     function getCurrentMemberRecord() {
       if (!currentAccount) return null;
-      const em = String(currentAccount.email || "").trim().toLowerCase();
-      const nk = String(currentAccount.nick || "").trim().toLowerCase();
-      return rosterData.find((m) => {
-        const meta = parseMemberMeta(m);
-        return (em && meta.email.toLowerCase() === em) || (nk && String(m.nick || "").trim().toLowerCase() === nk);
-      }) || null;
+      return findMemberByEmail(currentAccount.email);
     }
 
     function getCurrentRoles() {
@@ -1046,6 +1082,132 @@
       return isOwnerUser() || hasRole("Admin") || hasRole("Mod");
     }
 
+    async function registerAccount() {
+      const email = document.getElementById("regEmail").value.trim().toLowerCase();
+      const nick = document.getElementById("regNick").value.trim();
+      const discord = document.getElementById("regDiscord").value.trim();
+      const pw = document.getElementById("regPw").value;
+      const pw2 = document.getElementById("regPw2").value;
+
+      if (!email || !email.includes("@")) return alert("올바른 구글 이메일 주소를 입력해 주세요.");
+      if (!nick) return alert("로블록스 닉네임을 입력해 주세요.");
+      if (!pw || pw.length < 4) return alert("비밀번호는 4자 이상 입력해 주세요.");
+      if (pw !== pw2) return alert("비밀번호 확인이 일치하지 않습니다.");
+
+      await reloadAll();
+      const existing = findMemberByEmail(email);
+      const pwHash = await hashPassword(pw, email);
+      const initialRoles = OWNER_EMAILS.has(email) ? ["Admin"] : [];
+
+      if (existing) {
+        const meta = parseMemberMeta(existing);
+        if (meta.pwHash) {
+          return alert("이미 비밀번호가 등록된 계정입니다. 위 로그인 폼에서 비밀번호를 입력해 로그인해 주세요.");
+        }
+        try {
+          await rest(`roster?id=eq.${encodeURIComponent(existing.id)}`, {
+            method: "PATCH",
+            body: JSON.stringify({
+              nick: existing.nick || nick,
+              role: packRoleList(Array.from(new Set([...meta.roles, ...initialRoles])), meta.post),
+              unfulfilled: packMemberExtra({
+                ...meta,
+                email,
+                discord: discord || meta.discord,
+                pwHash
+              })
+            })
+          });
+        } catch (e) {
+          return alert("계정 등록 실패: " + e.message);
+        }
+      } else {
+        try {
+          await rest("roster", {
+            method: "POST",
+            body: JSON.stringify([{
+              nick,
+              rank: "",
+              unit: "",
+              role: packRoleList(initialRoles, ""),
+              week_p: 0,
+              min_p: 0,
+              unfulfilled: packMemberExtra({
+                email,
+                discord,
+                pwHash,
+                warn: 0,
+                joinDate: todayStr(),
+                activity: 0,
+                status: "정상",
+                note: ""
+              })
+            }])
+          });
+        } catch (e) {
+          return alert("회원가입 실패: " + e.message);
+        }
+      }
+
+      currentAccount = { email, nick, discord };
+      saveSession(currentAccount);
+      document.getElementById("regPw").value = "";
+      document.getElementById("regPw2").value = "";
+      syncGateScreen();
+      await reloadAll();
+      alert("회원가입 및 본인 인증이 완료되었습니다.");
+    }
+
+    async function loginAccount() {
+      const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+      const pw = document.getElementById("loginPw").value;
+
+      if (!email || !email.includes("@")) return alert("구글 이메일을 입력해 주세요.");
+      if (!pw) return alert("비밀번호를 입력해 주세요.");
+
+      await reloadAll();
+      const rec = findMemberByEmail(email);
+      if (!rec) {
+        return alert("등록되지 않은 이메일입니다. 아래 [회원가입하기]에서 먼저 계정을 등록해 주세요.");
+      }
+
+      const meta = parseMemberMeta(rec);
+      const inputHash = await hashPassword(pw, email);
+
+      if (!meta.pwHash) {
+        const allowInit = confirm("이 계정은 아직 비밀번호가 설정되지 않았습니다. 지금 입력한 비밀번호로 계정을 보호하시겠습니까?");
+        if (!allowInit) return;
+        const mergedRoles = OWNER_EMAILS.has(email) ? Array.from(new Set([...meta.roles, "Admin"])) : meta.roles;
+        await rest(`roster?id=eq.${encodeURIComponent(rec.id)}`, {
+          method: "PATCH",
+          body: JSON.stringify({
+            role: packRoleList(mergedRoles, meta.post),
+            unfulfilled: packMemberExtra({ ...meta, email, pwHash: inputHash })
+          })
+        });
+      } else if (meta.pwHash !== inputHash) {
+        return alert("비밀번호가 일치하지 않습니다. 계정 도용 방지를 위해 접근이 차단되었습니다.");
+      }
+
+      currentAccount = {
+        email,
+        nick: rec.nick || email.split("@")[0],
+        discord: meta.discord || ""
+      };
+      saveSession(currentAccount);
+      document.getElementById("loginPw").value = "";
+      syncGateScreen();
+      await reloadAll();
+    }
+
+    function logoutAccount() {
+      currentAccount = null;
+      saveSession(null);
+      editingMemberId = null;
+      syncGateScreen();
+      document.getElementById("loginPw").value = "";
+    }
+
     function initRoleSelectors() {
       const html = ROLE_GROUPS.map((g) => `
         <optgroup label="${esc(g.label)}">
@@ -1071,103 +1233,24 @@
       });
     }
 
-    function toggleAuth(force) {
-      const box = document.getElementById("authDrawer");
-      if (typeof force === "boolean") box.classList.toggle("open", force);
-      else box.classList.toggle("open");
-      if (box.classList.contains("open") && currentAccount) {
-        document.getElementById("authEmail").value = currentAccount.email || "";
-        document.getElementById("authNick").value = currentAccount.nick || "";
-        document.getElementById("authDiscord").value = currentAccount.discord || "";
-      }
-    }
-
-    async function connectGoogleAccount() {
-      const email = document.getElementById("authEmail").value.trim().toLowerCase();
-      const nick = document.getElementById("authNick").value.trim();
-      const discord = document.getElementById("authDiscord").value.trim();
-      if (!email || !email.includes("@")) return alert("올바른 구글 이메일 주소를 입력해 주세요.");
-      if (!nick) return alert("로블록스 닉네임을 입력해 주세요.");
-
-      currentAccount = { email, nick, discord };
-      saveAccountLocal(currentAccount);
-      toggleAuth(false);
-      await reloadAll();
-
-      const existing = getCurrentMemberRecord();
-      const initialRoles = OWNER_EMAILS.has(email) ? ["Admin"] : [];
-      if (!existing) {
-        try {
-          await rest("roster", {
-            method: "POST",
-            body: JSON.stringify([{
-              nick,
-              rank: "",
-              unit: "",
-              role: packRoleList(initialRoles, ""),
-              week_p: 0,
-              min_p: 0,
-              unfulfilled: packMemberExtra({ email, discord, warn: 0, joinDate: todayStr(), activity: 0, status: "정상", note: "" })
-            }])
-          });
-          await reloadAll();
-        } catch {}
-      } else {
-        const meta = parseMemberMeta(existing);
-        const mergedRoles = Array.from(new Set([...meta.roles, ...initialRoles]));
-        if (!meta.email || mergedRoles.length !== meta.roles.length || (discord && !meta.discord)) {
-          try {
-            await rest(`roster?id=eq.${encodeURIComponent(existing.id)}`, {
-              method: "PATCH",
-              body: JSON.stringify({
-                nick: existing.nick || nick,
-                role: packRoleList(mergedRoles, meta.post),
-                unfulfilled: packMemberExtra({
-                  ...meta,
-                  email: meta.email || email,
-                  discord: discord || meta.discord
-                })
-              })
-            });
-            await reloadAll();
-          } catch {}
-        }
-      }
-    }
-
-    function logoutGoogleAccount() {
-      currentAccount = null;
-      saveAccountLocal(null);
-      editingMemberId = null;
-      const activeTab = document.querySelector(".main-tab.active");
-      if (activeTab && activeTab.dataset.page === "pageAdmin") {
-        openPage("pageHome");
-        return;
-      }
-      syncAuthPill();
-      renderAllViews();
-    }
-
     function syncAuthPill() {
       const pill = document.getElementById("authPill");
-      const lockBtn = document.getElementById("lockBtn");
-      if (!canAuthWrite()) {
-        pill.className = "auth-pill";
-        pill.textContent = "미연동 (열람 전용)";
-        lockBtn.style.display = "none";
-      } else {
-        const roles = getCurrentRoles();
-        const roleSummary = roles.length ? roles.join(", ") : "일반 인원";
-        const ownerTag = isOwnerUser() ? " · 소유자" : "";
-        pill.className = "auth-pill active";
-        pill.textContent = `${currentAccount.nick} (${currentAccount.email}${ownerTag}) · [${roleSummary}]`;
-        lockBtn.style.display = "inline-flex";
-      }
+      if (!pill || !canAuthWrite()) return;
+      const roles = getCurrentRoles();
+      const roleSummary = roles.length ? roles.join(", ") : "일반 인원";
+      const ownerTag = isOwnerUser() ? " · 소유자" : "";
+      pill.textContent = `${currentAccount.nick} (${currentAccount.email}${ownerTag}) · [${roleSummary}]`;
     }
 
     function setConn(cls, msg) {
-      document.getElementById("connBadge").className = "conn-badge" + (cls ? " " + cls : "");
-      document.getElementById("connText").textContent = msg;
+      ["connBadge", "gateConnBadge"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.className = "conn-badge" + (cls ? " " + cls : "");
+      });
+      ["connText", "gateConnText"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = msg;
+      });
     }
 
     async function rest(path, opt = {}) {
@@ -1228,13 +1311,14 @@
 
     function parseMemberMeta(m) {
       const roleInfo = parseRoleList(m.role, m.rank, m.unit);
-      let extra = { email: "", discord: "", warn: 0, joinDate: todayStr(), activity: 0, status: "정상", note: "" };
+      let extra = { email: "", discord: "", pwHash: "", warn: 0, joinDate: todayStr(), activity: 0, status: "정상", note: "" };
       try {
         const obj = JSON.parse(String(m.unfulfilled || "{}"));
         if (obj && typeof obj === "object") {
           extra = {
             email: String(obj.email || "").trim().toLowerCase(),
             discord: String(obj.discord || "").trim(),
+            pwHash: String(obj.pwHash || ""),
             warn: Number(obj.warn || 0),
             joinDate: obj.joinDate || todayStr(),
             activity: Number(obj.activity || 0),
@@ -1250,6 +1334,7 @@
       return JSON.stringify({
         email: String(meta.email || "").trim().toLowerCase(),
         discord: String(meta.discord || "").trim(),
+        pwHash: String(meta.pwHash || ""),
         warn: Number(meta.warn || 0),
         joinDate: meta.joinDate || todayStr(),
         activity: Number(meta.activity || 0),
@@ -1328,9 +1413,7 @@
 
     function openPage(pageId) {
       if (pageId === "pageAdmin" && !canModPlus()) {
-        alert("관리패널은 접근이 제한되어 있습니다. 권한이 부여된 구글 계정을 연동해 주세요.");
-        toggleAuth(true);
-        return;
+        return alert("관리패널은 접근이 제한되어 있습니다.");
       }
       document.querySelectorAll(".main-tab").forEach((b) => b.classList.toggle("active", b.dataset.page === pageId));
       document.querySelectorAll(".page").forEach((p) => p.classList.toggle("active", p.id === pageId));
@@ -1499,6 +1582,7 @@
                 role: packRoleList(mergedRoles, post || prevMeta.post),
                 week_p: point || existing.week_p || 0,
                 unfulfilled: packMemberExtra({
+                  ...prevMeta,
                   email: prevMeta.email || matchedEmail,
                   discord: discord && discord !== "0" ? discord : prevMeta.discord,
                   warn: warn || prevMeta.warn,
@@ -1522,6 +1606,7 @@
                 unfulfilled: packMemberExtra({
                   email: matchedEmail,
                   discord: discord !== "0" ? discord : "",
+                  pwHash: "",
                   warn,
                   joinDate: joinDate !== "0" ? joinDate : todayStr(),
                   activity,
@@ -1574,7 +1659,7 @@
     async function addNotice() {
       const sub = document.getElementById("noticeType").value;
       if (sub === "주요 공지" && !canModPlus()) return alert("주요 공지는 지휘/관리 권한만 작성할 수 있습니다.");
-      if (sub !== "주요 공지" && !canAuthWrite()) return alert("구글 계정 연동 후 작성할 수 있습니다.");
+      if (sub !== "주요 공지" && !canAuthWrite()) return alert("로그인이 필요합니다.");
 
       const title = document.getElementById("noticeTitle").value.trim();
       const date = document.getElementById("noticeDate").value || todayStr();
@@ -1770,7 +1855,7 @@
     }
 
     async function addRequest() {
-      if (!canAuthWrite()) return alert("구글 계정 연동 후 요청을 작성할 수 있습니다.");
+      if (!canAuthWrite()) return alert("로그인이 필요합니다.");
       const sub = document.getElementById("reqCategory").value;
       const title = document.getElementById("reqTitle").value.trim();
       const date = document.getElementById("reqDate").value || todayStr();
@@ -1830,7 +1915,7 @@
     }
 
     async function addReport() {
-      if (!canAuthWrite()) return alert("구글 계정 연동 후 보고서를 작성할 수 있습니다.");
+      if (!canAuthWrite()) return alert("로그인이 필요합니다.");
       const sub = document.getElementById("repCategory").value;
       const title = document.getElementById("repTitle").value.trim();
       const date = document.getElementById("repDate").value || todayStr();
@@ -1884,7 +1969,7 @@
     }
 
     async function addLinkDoc() {
-      if (!canAuthWrite()) return alert("구글 계정 연동 후 문서를 등록할 수 있습니다.");
+      if (!canAuthWrite()) return alert("로그인이 필요합니다.");
       const title = document.getElementById("linkDocTitle").value.trim();
       const date = document.getElementById("linkDocDate").value || todayStr();
       const url = document.getElementById("linkDocUrl").value.trim();
@@ -2011,6 +2096,7 @@
             unfulfilled: packMemberExtra({
               email,
               discord: document.getElementById("inDiscord").value.trim(),
+              pwHash: "",
               warn: 0,
               joinDate: todayStr(),
               activity: 0,
@@ -2145,7 +2231,7 @@
       const listEl = document.getElementById("rosterAdminList");
       if (!msgEl || !listEl) return;
 
-      msgEl.textContent = `총 ${rosterData.length}명 (구글 계정 기준 영구 유지)`;
+      msgEl.textContent = `총 ${rosterData.length}명 (계정별 비밀번호 및 복수 역할 유지)`;
       const q = (document.getElementById("searchRoster")?.value || "").trim().toLowerCase();
       const rf = document.getElementById("filterRole")?.value || "";
 
@@ -2185,12 +2271,17 @@
             }).join("")
           : `<span class="chip chip-cyan">일반 인원</span>`;
 
+        const pwChip = meta.pwHash
+          ? `<span class="chip chip-ok">비번설정됨</span>`
+          : `<span class="chip chip-gold">미설정</span>`;
+
         return `
           <div class="item-box">
             <div class="item-head">
               <div>
                 <strong>${esc(m.nick)}</strong>
                 ${meta.email ? `<span class="meta"> · ${esc(meta.email)}</span>` : `<span class="chip chip-gold">계정 미연결</span>`}
+                ${pwChip}
                 <div style="margin-top:4px;">${roleChips}</div>
                 <div class="meta" style="margin-top:3px;">소속: ${esc(m.unit || "-")}${meta.post ? " · 직책: " + esc(meta.post) : ""}${meta.discord ? " · 디코: " + esc(meta.discord) : ""}</div>
               </div>
@@ -2373,7 +2464,7 @@
     }
 
     async function saveProfileData() {
-      if (!canAuthWrite()) return alert("구글 계정 연동 후 프로필 정보를 저장할 수 있습니다.");
+      if (!canAuthWrite()) return alert("로그인이 필요합니다.");
       const id = document.getElementById("profileMemberSelect").value;
       const m = rosterData.find((x) => String(x.id) === String(id));
       if (!m) return;
@@ -2424,7 +2515,7 @@
     }
 
     initRoleSelectors();
-    window.addEventListener("load", initGoogleOAuth);
+    syncGateScreen();
     reloadAll();
   </script>
 </body>
