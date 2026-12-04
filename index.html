@@ -644,9 +644,9 @@
             <div class="sub-title">Ministry of Defense AHRAS · 본인 인증 접속</div>
           </div>
         </div>
-        <div id="gateConnBadge" class="conn-badge">
+        <div id="gateConnBadge" class="conn-badge ok">
           <span class="conn-dot"></span>
-          <span id="gateConnText">연결 확인 중</span>
+          <span id="gateConnText">보안 잠금 활성</span>
         </div>
       </div>
     </div>
@@ -654,7 +654,7 @@
     <div class="card">
       <div class="card-head" style="margin-bottom:10px;">
         <h2 class="card-title">로그인</h2>
-        <span class="meta">계정 비밀번호 확인</span>
+        <span class="meta">서버 비밀번호 검증</span>
       </div>
       <div class="field">
         <label>구글 이메일 *</label>
@@ -712,7 +712,7 @@
           </div>
           <div>
             <h1 class="main-title">총무력부 인사정보체계 || Ministry of Defense AHRAS</h1>
-            <div class="sub-title">국인체 시트 연동 · 계정별 비밀번호 보호 · 행정·결재·인사 통합 포털</div>
+            <div class="sub-title">RLS 잠금 · RPC 인증 · 행정·결재·인사 통합 포털</div>
           </div>
         </div>
         <div id="connBadge" class="conn-badge">
@@ -1150,39 +1150,24 @@
     let calMonth = new Date().getMonth();
     let selectedCalDate = todayStr();
 
-    async function hashPassword(pw, email) {
-      const salt = String(email || "").trim().toLowerCase();
-      const input = `${salt}::${String(pw || "")}`;
-      if (window.crypto && window.crypto.subtle) {
-        const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(input));
-        return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
-      }
-      let h = 2166136261;
-      for (let i = 0; i < input.length; i++) {
-        h ^= input.charCodeAt(i);
-        h = Math.imul(h, 16777619);
-      }
-      return "fnv_" + (h >>> 0).toString(16);
-    }
-
     function loadSavedSession() {
       try {
-        const raw = sessionStorage.getItem("ahras_auth_session_v1");
+        const raw = sessionStorage.getItem("ahras_auth_session_v2");
         if (!raw) return null;
         const obj = JSON.parse(raw);
-        return obj && obj.email ? obj : null;
+        return obj && obj.email && obj.pw ? obj : null;
       } catch {
         return null;
       }
     }
 
     function saveSession(acc) {
-      if (!acc) sessionStorage.removeItem("ahras_auth_session_v1");
-      else sessionStorage.setItem("ahras_auth_session_v1", JSON.stringify(acc));
+      if (!acc) sessionStorage.removeItem("ahras_auth_session_v2");
+      else sessionStorage.setItem("ahras_auth_session_v2", JSON.stringify(acc));
     }
 
     function syncGateScreen() {
-      const authed = Boolean(currentAccount && currentAccount.email);
+      const authed = Boolean(currentAccount && currentAccount.email && currentAccount.pw);
       document.getElementById("gateScreen").style.display = authed ? "none" : "block";
       document.getElementById("portalScreen").style.display = authed ? "block" : "none";
     }
@@ -1219,7 +1204,7 @@
     }
 
     function canAuthWrite() {
-      return Boolean(currentAccount && currentAccount.email);
+      return Boolean(currentAccount && currentAccount.email && currentAccount.pw);
     }
 
     function canModPlus() {
@@ -1240,6 +1225,30 @@
       return isOwnerUser() || hasRole("Admin") || hasRole("Mod");
     }
 
+    async function rpc(fnName, params = {}) {
+      const ac = new AbortController();
+      const t = setTimeout(() => ac.abort(), 8000);
+      try {
+        const res = await fetch(`${SB_URL}/rest/v1/rpc/${fnName}`, {
+          method: "POST",
+          signal: ac.signal,
+          headers: {
+            "apikey": SB_KEY,
+            "Authorization": `Bearer ${SB_KEY}`,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(params)
+        });
+        const raw = await res.text();
+        let data = null;
+        try { data = raw ? JSON.parse(raw) : null; } catch { data = raw; }
+        if (!res.ok) throw new Error((data && data.message) || raw || `HTTP ${res.status}`);
+        return data;
+      } finally {
+        clearTimeout(t);
+      }
+    }
+
     async function registerAccount() {
       const email = document.getElementById("regEmail").value.trim().toLowerCase();
       const nick = document.getElementById("regNick").value.trim();
@@ -1252,68 +1261,34 @@
       if (!pw || pw.length < 4) return alert("비밀번호는 4자 이상 입력해 주세요.");
       if (pw !== pw2) return alert("비밀번호 확인이 일치하지 않습니다.");
 
-      await reloadAll();
-      const existing = findMemberByEmail(email);
-      const pwHash = await hashPassword(pw, email);
-      const initialRoles = OWNER_EMAILS.has(email) ? ["Admin"] : [];
+      try {
+        const regRes = await rpc("auth_register", {
+          p_email: email,
+          p_nick: nick,
+          p_discord: discord
+        });
+        if (!regRes || !regRes.ok) {
+          return alert((regRes && regRes.msg) || "회원가입에 실패했습니다.");
+        }
 
-      if (existing) {
-        const meta = parseMemberMeta(existing);
-        if (meta.pwHash) {
-          return alert("이미 비밀번호가 등록된 계정입니다. 위 로그인 폼에서 비밀번호를 입력해 로그인해 주세요.");
+        const pwRes = await rpc("auth_set_password", {
+          p_email: email,
+          p_password: pw
+        });
+        if (!pwRes || !pwRes.ok) {
+          return alert((pwRes && pwRes.msg) || "비밀번호 설정에 실패했습니다.");
         }
-        try {
-          await rest(`roster?id=eq.${encodeURIComponent(existing.id)}`, {
-            method: "PATCH",
-            body: JSON.stringify({
-              nick: existing.nick || nick,
-              role: packRoleList(Array.from(new Set([...meta.roles, ...initialRoles])), meta.post),
-              unfulfilled: packMemberExtra({
-                ...meta,
-                email,
-                discord: discord || meta.discord,
-                pwHash
-              })
-            })
-          });
-        } catch (e) {
-          return alert("계정 등록 실패: " + e.message);
-        }
-      } else {
-        try {
-          await rest("roster", {
-            method: "POST",
-            body: JSON.stringify([{
-              nick,
-              rank: "",
-              unit: "",
-              role: packRoleList(initialRoles, ""),
-              week_p: 0,
-              min_p: 0,
-              unfulfilled: packMemberExtra({
-                email,
-                discord,
-                pwHash,
-                warn: 0,
-                joinDate: todayStr(),
-                activity: 0,
-                status: "정상",
-                note: ""
-              })
-            }])
-          });
-        } catch (e) {
-          return alert("회원가입 실패: " + e.message);
-        }
+
+        currentAccount = { email, nick, discord, pw };
+        saveSession(currentAccount);
+        document.getElementById("regPw").value = "";
+        document.getElementById("regPw2").value = "";
+        syncGateScreen();
+        await reloadAll();
+        alert("회원가입 및 서버 비밀번호 등록이 완료되었습니다.");
+      } catch (e) {
+        alert("회원가입 오류: " + e.message);
       }
-
-      currentAccount = { email, nick, discord };
-      saveSession(currentAccount);
-      document.getElementById("regPw").value = "";
-      document.getElementById("regPw2").value = "";
-      syncGateScreen();
-      await reloadAll();
-      alert("회원가입 및 본인 인증이 완료되었습니다.");
     }
 
     async function loginAccount() {
@@ -1323,43 +1298,39 @@
       if (!email || !email.includes("@")) return alert("구글 이메일을 입력해 주세요.");
       if (!pw) return alert("비밀번호를 입력해 주세요.");
 
-      await reloadAll();
-      const rec = findMemberByEmail(email);
-      if (!rec) {
-        return alert("등록되지 않은 이메일입니다. 아래 [회원가입하기]에서 먼저 계정을 등록해 주세요.");
-      }
-
-      const meta = parseMemberMeta(rec);
-      const inputHash = await hashPassword(pw, email);
-
-      if (!meta.pwHash) {
-        const allowInit = confirm("이 계정은 아직 비밀번호가 설정되지 않았습니다. 지금 입력한 비밀번호로 계정을 보호하시겠습니까?");
-        if (!allowInit) return;
-        const mergedRoles = OWNER_EMAILS.has(email) ? Array.from(new Set([...meta.roles, "Admin"])) : meta.roles;
-        await rest(`roster?id=eq.${encodeURIComponent(rec.id)}`, {
-          method: "PATCH",
-          body: JSON.stringify({
-            role: packRoleList(mergedRoles, meta.post),
-            unfulfilled: packMemberExtra({ ...meta, email, pwHash: inputHash })
-          })
+      try {
+        const res = await rpc("auth_login", {
+          p_email: email,
+          p_password: pw
         });
-      } else if (meta.pwHash !== inputHash) {
-        return alert("비밀번호가 일치하지 않습니다. 계정 도용 방지를 위해 접근이 차단되었습니다.");
-      }
 
-      currentAccount = {
-        email,
-        nick: rec.nick || email.split("@")[0],
-        discord: meta.discord || ""
-      };
-      saveSession(currentAccount);
-      document.getElementById("loginPw").value = "";
-      syncGateScreen();
-      await reloadAll();
+        if (res && res.need_pw_setup) {
+          const allowInit = confirm("아직 비밀번호가 설정되지 않은 계정입니다. 지금 입력한 비밀번호로 계정을 보호할까요?");
+          if (!allowInit) return;
+          const setRes = await rpc("auth_set_password", { p_email: email, p_password: pw });
+          if (!setRes || !setRes.ok) return alert((setRes && setRes.msg) || "비밀번호 설정 실패");
+          const retry = await rpc("auth_login", { p_email: email, p_password: pw });
+          if (!retry || !retry.ok) return alert((retry && retry.msg) || "로그인 실패");
+          currentAccount = { email: retry.email, nick: retry.nick, discord: retry.discord || "", pw };
+        } else if (!res || !res.ok) {
+          return alert((res && res.msg) || "비밀번호가 일치하지 않습니다.");
+        } else {
+          currentAccount = { email: res.email, nick: res.nick, discord: res.discord || "", pw };
+        }
+
+        saveSession(currentAccount);
+        document.getElementById("loginPw").value = "";
+        syncGateScreen();
+        await reloadAll();
+      } catch (e) {
+        alert("로그인 오류: " + e.message);
+      }
     }
 
     function logoutAccount() {
       currentAccount = null;
+      rosterData = [];
+      docsData = [];
       saveSession(null);
       editingMemberId = null;
       syncGateScreen();
@@ -1411,34 +1382,6 @@
       });
     }
 
-    async function rest(path, opt = {}) {
-      const ac = new AbortController();
-      const t = setTimeout(() => ac.abort(), 8000);
-      try {
-        const res = await fetch(`${SB_URL}/rest/v1/${path}`, {
-          ...opt,
-          signal: ac.signal,
-          headers: {
-            "apikey": SB_KEY,
-            "Authorization": `Bearer ${SB_KEY}`,
-            "Content-Type": "application/json",
-            "Prefer": opt.prefer || "return=representation",
-            ...(opt.headers || {})
-          }
-        });
-        const raw = await res.text();
-        let data = null;
-        try { data = raw ? JSON.parse(raw) : null; } catch { data = raw; }
-        if (!res.ok) throw new Error((data && data.message) || raw || `HTTP ${res.status}`);
-        return data;
-      } catch (e) {
-        if (e && e.name === "AbortError") throw new Error("응답 시간 초과");
-        throw e;
-      } finally {
-        clearTimeout(t);
-      }
-    }
-
     function parseRoleList(rawRole, rank, unit) {
       const str = String(rawRole || "").trim();
       let roles = [];
@@ -1460,23 +1403,15 @@
       return { roles: Array.from(new Set(roles)), post };
     }
 
-    function packRoleList(roles, post) {
-      return "ROLES::" + JSON.stringify({
-        roles: Array.from(new Set(roles || [])),
-        post: String(post || "").trim()
-      });
-    }
-
     function parseMemberMeta(m) {
       const roleInfo = parseRoleList(m.role, m.rank, m.unit);
-      let extra = { email: "", discord: "", pwHash: "", warn: 0, joinDate: todayStr(), activity: 0, status: "정상", note: "" };
+      let extra = { email: "", discord: "", warn: 0, joinDate: todayStr(), activity: 0, status: "정상", note: "" };
       try {
         const obj = JSON.parse(String(m.unfulfilled || "{}"));
         if (obj && typeof obj === "object") {
           extra = {
             email: String(obj.email || "").trim().toLowerCase(),
             discord: String(obj.discord || "").trim(),
-            pwHash: String(obj.pwHash || ""),
             warn: Number(obj.warn || 0),
             joinDate: obj.joinDate || todayStr(),
             activity: Number(obj.activity || 0),
@@ -1486,19 +1421,6 @@
         }
       } catch {}
       return { ...roleInfo, ...extra };
-    }
-
-    function packMemberExtra(meta) {
-      return JSON.stringify({
-        email: String(meta.email || "").trim().toLowerCase(),
-        discord: String(meta.discord || "").trim(),
-        pwHash: String(meta.pwHash || ""),
-        warn: Number(meta.warn || 0),
-        joinDate: meta.joinDate || todayStr(),
-        activity: Number(meta.activity || 0),
-        status: meta.status || "정상",
-        note: String(meta.note || "").trim()
-      });
     }
 
     function parseDoc(d) {
@@ -1538,10 +1460,6 @@
         processed: false,
         processedBy: ""
       };
-    }
-
-    function encodeDocBody(payload) {
-      return "AHRAS_DOC::" + JSON.stringify(payload);
     }
 
     function getAuthorLabel() {
@@ -1584,202 +1502,42 @@
 
     async function reloadAll() {
       initDefaultDates();
+      if (!canAuthWrite()) {
+        setConn("ok", "보안 잠금 활성");
+        return;
+      }
       setConn("", "연결 확인 중");
       let okCount = 0;
+
       try {
-        const r = await rest("roster?select=*&order=id.asc");
-        rosterData = Array.isArray(r) ? r : [];
-        okCount++;
-      } catch {}
-      try {
-        const d = await rest("docs?select=*&order=id.desc");
-        docsData = Array.isArray(d) ? d : [];
-        okCount++;
+        const r = await rpc("secure_get_roster", {
+          p_email: currentAccount.email,
+          p_password: currentAccount.pw
+        });
+        if (r && r.ok && Array.isArray(r.data)) {
+          rosterData = r.data;
+          okCount++;
+        }
       } catch {}
 
-      if (okCount === 2) setConn("ok", "연결됨");
+      try {
+        const d = await rpc("secure_get_docs", {
+          p_email: currentAccount.email,
+          p_password: currentAccount.pw
+        });
+        if (d && d.ok && Array.isArray(d.data)) {
+          docsData = d.data;
+          okCount++;
+        }
+      } catch {}
+
+      if (okCount === 2) setConn("ok", "보안 연결됨");
       else if (okCount === 1) setConn("ok", "부분 연결됨");
       else setConn("err", "연결 실패");
 
       syncAuthPill();
       syncProfileSelect();
       renderAllViews();
-    }
-
-    async function fetchGoogleSheetTab(sheetName) {
-      const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(sheetName)}`;
-      const res = await fetch(url);
-      const txt = await res.text();
-      const start = txt.indexOf("{");
-      const end = txt.lastIndexOf("}");
-      if (start === -1 || end === -1) return [];
-      const json = JSON.parse(txt.slice(start, end + 1));
-      const rows = (json.table && json.table.rows) || [];
-      return rows.map((r) => (r.c || []).map((cell) => (cell && cell.v !== null && cell.v !== undefined ? String(cell.v).trim() : "")));
-    }
-
-    function inferSectionRole(sectionTitle, sheetName) {
-      const s = `${sheetName} ${sectionTitle}`;
-      const matched = [];
-      if (s.includes("총무력부")) matched.push("총무력부");
-      if (s.includes("국군본부")) matched.push("국군본부");
-      if (s.includes("감찰실")) matched.push("감찰실");
-      if (s.includes("행정실") || s.includes("인사실")) matched.push("인사실");
-      if (s.includes("공보정훈정책실") || s.includes("정책실")) matched.push("정책실");
-      if (s.includes("연방작전사령부")) matched.push("연방작전사령부");
-      if (s.includes("합동특수전군단")) matched.push("합동특수전군단");
-      if (s.includes("주둔군단")) matched.push("주둔군단");
-      if (s.includes("제1합동기동사단")) matched.push("제1합동기동사단");
-      if (s.includes("1대대")) matched.push("1대대");
-      if (s.includes("2대대")) matched.push("2대대");
-      if (s.includes("제5특수작전사단") || s.includes("제5특수전투사단")) matched.push("제5특수전투사단");
-      if (s.includes("독수리 대대")) matched.push("독수리 대대");
-      if (s.includes("스페셜 대대") || s.includes("스페셜대대")) matched.push("스페셜 대대");
-      if (s.includes("수뇌부") || s.includes("본부")) {
-        if (s.includes("국군본부")) matched.push("국군본부 본부진");
-        if (s.includes("연방작전사령부")) matched.push("연방작전사령부 본부진");
-        if (s.includes("합동특수전군단")) matched.push("합동특수전군단 본부진");
-        if (s.includes("주둔군단")) matched.push("주둔군단 본부진");
-        if (s.includes("제1합동기동사단")) matched.push("제1합동기동사단 본부진");
-        if (s.includes("1대대")) matched.push("1대대 본부진");
-        if (s.includes("2대대")) matched.push("2대대 본부진");
-        if (s.includes("제5특수")) matched.push("제5특수전투사단 본부진");
-        if (s.includes("독수리 대대")) matched.push("독수리 대대 본부진");
-        if (s.includes("스페셜")) matched.push("스페셜대대 본부진");
-      }
-      return Array.from(new Set(matched));
-    }
-
-    async function syncFromGoogleSheet() {
-      if (!canModPlus()) return alert("관리패널 권한이 필요합니다.");
-      const statusEl = document.getElementById("sheetSyncStatus");
-      statusEl.textContent = "국인체 스프레드시트 전체 탭을 읽어오는 중...";
-
-      let importedCount = 0;
-      const adminEmails = new Map();
-
-      for (const tab of SHEET_TABS) {
-        let rows = [];
-        try {
-          rows = await fetchGoogleSheetTab(tab);
-        } catch {
-          continue;
-        }
-        if (!rows.length) continue;
-
-        if (tab.includes("관리자")) {
-          rows.forEach((cols) => {
-            const cleaned = cols.filter(Boolean);
-            const emailCol = cleaned.find((v) => v.includes("@"));
-            const nickCol = cleaned.find((v) => !v.includes("@") && !["닉네임", "이메일", "관리자 명단", "최종 수정자", "최근 업데이트"].some((k) => v.includes(k)));
-            if (emailCol && nickCol) {
-              adminEmails.set(nickCol.toLowerCase(), emailCol.toLowerCase());
-            }
-          });
-          continue;
-        }
-
-        let currentSection = tab.trim();
-        let colMap = null;
-
-        for (const cols of rows) {
-          const nonEmpty = cols.map((v) => v.trim()).filter(Boolean);
-          if (!nonEmpty.length) continue;
-
-          if (cols.includes("직책") && cols.includes("로블록스 닉네임")) {
-            colMap = {
-              post: cols.indexOf("직책"),
-              rank: cols.indexOf("계급"),
-              nick: cols.indexOf("로블록스 닉네임"),
-              discord: cols.indexOf("디스코드 닉네임"),
-              joinDate: cols.indexOf("입대일"),
-              note: cols.indexOf("특이사항"),
-              point: cols.indexOf("포인트"),
-              warn: cols.indexOf("경고"),
-              activity: cols.indexOf("활동 점수"),
-              status: cols.indexOf("활동 상태")
-            };
-            continue;
-          }
-
-          if (nonEmpty.length === 1 && !["0", "N/A"].includes(nonEmpty[0])) {
-            currentSection = nonEmpty[0];
-            continue;
-          }
-
-          if (!colMap) continue;
-          const nick = (cols[colMap.nick] || "").trim();
-          if (!nick || nick === "0" || nick === "N/A") continue;
-
-          const post = (cols[colMap.post] || "").trim();
-          const rank = (cols[colMap.rank] || "").trim();
-          const discord = (cols[colMap.discord] || "").trim();
-          const joinDate = (cols[colMap.joinDate] || "").trim() || todayStr();
-          const note = (cols[colMap.note] || "").trim();
-          const point = Number(cols[colMap.point] || 0) || 0;
-          const warn = Number(cols[colMap.warn] || 0) || 0;
-          const activity = Number(cols[colMap.activity] || 0) || 0;
-          const status = (cols[colMap.status] || "").trim() || "정상";
-
-          const autoRoles = inferSectionRole(currentSection, tab);
-          if (ALL_ROLES.includes(rank)) autoRoles.push(rank);
-          if (ALL_ROLES.includes(post)) autoRoles.push(post);
-          if (adminEmails.has(nick.toLowerCase())) autoRoles.push("Mod");
-
-          const matchedEmail = adminEmails.get(nick.toLowerCase()) || "";
-          const existing = rosterData.find((m) => String(m.nick || "").trim().toLowerCase() === nick.toLowerCase());
-
-          if (existing) {
-            const prevMeta = parseMemberMeta(existing);
-            const mergedRoles = Array.from(new Set([...prevMeta.roles, ...autoRoles]));
-            await rest(`roster?id=eq.${encodeURIComponent(existing.id)}`, {
-              method: "PATCH",
-              body: JSON.stringify({
-                rank: rank && rank !== "N/A" ? rank : existing.rank,
-                unit: currentSection || existing.unit,
-                role: packRoleList(mergedRoles, post || prevMeta.post),
-                week_p: point || existing.week_p || 0,
-                unfulfilled: packMemberExtra({
-                  ...prevMeta,
-                  email: prevMeta.email || matchedEmail,
-                  discord: discord && discord !== "0" ? discord : prevMeta.discord,
-                  warn: warn || prevMeta.warn,
-                  joinDate: joinDate !== "0" ? joinDate : prevMeta.joinDate,
-                  activity: activity || prevMeta.activity,
-                  status: status !== "0" ? status : prevMeta.status,
-                  note: note && note !== "0" ? note : prevMeta.note
-                })
-              })
-            });
-          } else {
-            await rest("roster", {
-              method: "POST",
-              body: JSON.stringify([{
-                nick,
-                rank: rank !== "N/A" ? rank : "",
-                unit: currentSection,
-                role: packRoleList(autoRoles, post),
-                week_p: point,
-                min_p: 0,
-                unfulfilled: packMemberExtra({
-                  email: matchedEmail,
-                  discord: discord !== "0" ? discord : "",
-                  pwHash: "",
-                  warn,
-                  joinDate: joinDate !== "0" ? joinDate : todayStr(),
-                  activity,
-                  status: status !== "0" ? status : "정상",
-                  note: note !== "0" ? note : ""
-                })
-              }])
-            });
-          }
-          importedCount++;
-        }
-      }
-
-      statusEl.textContent = `국인체 시트 동기화 완료: 총 ${importedCount}건의 명렬부 인원 데이터가 반영되었습니다.`;
-      await reloadAll();
     }
 
     function renderHome() {
@@ -1814,33 +1572,6 @@
       renderNotices();
     }
 
-    async function addNotice() {
-      const sub = document.getElementById("noticeType").value;
-      if (sub === "주요 공지" && !canModPlus()) return alert("주요 공지는 지휘/관리 권한만 작성할 수 있습니다.");
-      if (sub !== "주요 공지" && !canAuthWrite()) return alert("로그인이 필요합니다.");
-
-      const title = document.getElementById("noticeTitle").value.trim();
-      const date = document.getElementById("noticeDate").value || todayStr();
-      const detail = document.getElementById("noticeBody").value.trim();
-      if (!title || !detail) return alert("제목과 세부 내용을 입력해 주세요.");
-
-      try {
-        await rest("docs", {
-          method: "POST",
-          body: JSON.stringify([{
-            category: "공지",
-            title,
-            body: encodeDocBody({ kind: "공지", sub, author: getAuthorLabel(), date, summary: title, detail })
-          }])
-        });
-        document.getElementById("noticeTitle").value = "";
-        document.getElementById("noticeBody").value = "";
-        await reloadAll();
-      } catch (e) {
-        alert("공지 등록 실패: " + e.message);
-      }
-    }
-
     function renderNotices() {
       const items = docsData.map(parseDoc).filter((x) => x.kind === "공지" && x.sub === noticeSub);
       const el = document.getElementById("noticeList");
@@ -1872,34 +1603,6 @@
       document.getElementById("schedDate").value = selectedCalDate || todayStr();
       document.getElementById("schedSummary").value = "";
       document.getElementById("schedDetail").value = "";
-    }
-
-    async function saveSchedule() {
-      if (!canModPlus()) return alert("일정 등록 및 수정은 지휘/관리 권한만 가능합니다.");
-      const editId = document.getElementById("schedEditId").value.trim();
-      const title = document.getElementById("schedTitle").value.trim();
-      const date = document.getElementById("schedDate").value || todayStr();
-      const summary = document.getElementById("schedSummary").value.trim();
-      const detail = document.getElementById("schedDetail").value.trim();
-      if (!title || !summary || !detail) return alert("제목, 작성문, 세부사항을 입력해 주세요.");
-
-      const payload = {
-        category: "일정",
-        title,
-        body: encodeDocBody({ kind: "일정", sub: "일정", author: getAuthorLabel(), date, summary, detail })
-      };
-
-      try {
-        if (editId) {
-          await rest(`docs?id=eq.${encodeURIComponent(editId)}`, { method: "PATCH", body: JSON.stringify(payload) });
-        } else {
-          await rest("docs", { method: "POST", body: JSON.stringify([payload]) });
-        }
-        clearScheduleForm();
-        await reloadAll();
-      } catch (e) {
-        alert("일정 저장 실패: " + e.message);
-      }
     }
 
     function fillScheduleEdit(id) {
@@ -2012,31 +1715,6 @@
       renderRequests();
     }
 
-    async function addRequest() {
-      if (!canAuthWrite()) return alert("로그인이 필요합니다.");
-      const sub = document.getElementById("reqCategory").value;
-      const title = document.getElementById("reqTitle").value.trim();
-      const date = document.getElementById("reqDate").value || todayStr();
-      const detail = document.getElementById("reqBody").value.trim();
-      if (!title || !detail) return alert("제목과 요청 내용을 입력해 주세요.");
-
-      try {
-        await rest("docs", {
-          method: "POST",
-          body: JSON.stringify([{
-            category: "요청",
-            title,
-            body: encodeDocBody({ kind: "요청", sub, author: getAuthorLabel(), date, summary: title, detail, approved: false, processed: false, processedBy: "" })
-          }])
-        });
-        document.getElementById("reqTitle").value = "";
-        document.getElementById("reqBody").value = "";
-        await reloadAll();
-      } catch (e) {
-        alert("요청 제출 실패: " + e.message);
-      }
-    }
-
     function renderRequests() {
       const items = docsData.map(parseDoc).filter((x) => x.kind === "요청" && x.sub === reqSub);
       const el = document.getElementById("requestList");
@@ -2072,31 +1750,6 @@
       renderReports();
     }
 
-    async function addReport() {
-      if (!canAuthWrite()) return alert("로그인이 필요합니다.");
-      const sub = document.getElementById("repCategory").value;
-      const title = document.getElementById("repTitle").value.trim();
-      const date = document.getElementById("repDate").value || todayStr();
-      const detail = document.getElementById("repBody").value.trim();
-      if (!title || !detail) return alert("제목과 보고 내용을 입력해 주세요.");
-
-      try {
-        await rest("docs", {
-          method: "POST",
-          body: JSON.stringify([{
-            category: "보고서",
-            title,
-            body: encodeDocBody({ kind: "보고서", sub, author: getAuthorLabel(), date, summary: title, detail, approved: false, processed: false, processedBy: "" })
-          }])
-        });
-        document.getElementById("repTitle").value = "";
-        document.getElementById("repBody").value = "";
-        await reloadAll();
-      } catch (e) {
-        alert("보고서 제출 실패: " + e.message);
-      }
-    }
-
     function renderReports() {
       const items = docsData.map(parseDoc).filter((x) => x.kind === "보고서" && x.sub === repSub);
       const el = document.getElementById("reportList");
@@ -2126,32 +1779,6 @@
       }).join("");
     }
 
-    async function addLinkDoc() {
-      if (!canAuthWrite()) return alert("로그인이 필요합니다.");
-      const title = document.getElementById("linkDocTitle").value.trim();
-      const date = document.getElementById("linkDocDate").value || todayStr();
-      const url = document.getElementById("linkDocUrl").value.trim();
-      if (!title || !url) return alert("문서 제목과 연결 링크를 입력해 주세요.");
-
-      const safeUrl = /^https?:\/\//i.test(url) ? url : `https://${url}`;
-
-      try {
-        await rest("docs", {
-          method: "POST",
-          body: JSON.stringify([{
-            category: "문서링크",
-            title,
-            body: encodeDocBody({ kind: "문서링크", sub: "문서", author: getAuthorLabel(), date, summary: title, detail: safeUrl, url: safeUrl })
-          }])
-        });
-        document.getElementById("linkDocTitle").value = "";
-        document.getElementById("linkDocUrl").value = "";
-        await reloadAll();
-      } catch (e) {
-        alert("문서 등록 실패: " + e.message);
-      }
-    }
-
     function renderLinkDocs() {
       const items = docsData.map(parseDoc).filter((x) => x.kind === "문서링크");
       const el = document.getElementById("linkDocList");
@@ -2170,36 +1797,6 @@
           <a class="doc-link" href="${esc(d.url)}" target="_blank" rel="noopener noreferrer">${esc(d.url)}</a>
         </div>
       `).join("");
-    }
-
-    async function setWorkflowFlag(id, flag) {
-      if (!canModPlus()) return alert("관리패널 권한이 필요합니다.");
-      const raw = docsData.find((x) => String(x.id) === String(id));
-      if (!raw) return;
-      const cur = parseDoc(raw);
-
-      try {
-        await rest(`docs?id=eq.${encodeURIComponent(id)}`, {
-          method: "PATCH",
-          body: JSON.stringify({
-            body: encodeDocBody({
-              kind: cur.kind,
-              sub: cur.sub,
-              author: cur.author,
-              date: cur.date,
-              summary: cur.summary,
-              detail: cur.detail,
-              url: cur.url,
-              approved: flag === "approve" ? true : cur.approved,
-              processed: flag === "process" ? true : cur.processed,
-              processedBy: flag === "process" ? getAuthorLabel() : cur.processedBy
-            })
-          })
-        });
-        await reloadAll();
-      } catch (e) {
-        alert("상태 변경 실패: " + e.message);
-      }
     }
 
     function addNewFormRole() {
@@ -2228,48 +1825,6 @@
         const isPerm = r === "Admin" || r === "Mod";
         return `<span class="role-pill ${isPerm ? "perm" : ""}">${esc(r)} <button type="button" onclick="removeNewFormRole('${esc(r)}')">×</button></span>`;
       }).join("");
-    }
-
-    async function addMember() {
-      if (!canModPlus()) return alert("관리패널 권한이 필요합니다.");
-      const email = document.getElementById("inEmail").value.trim().toLowerCase();
-      const nick = document.getElementById("inNick").value.trim();
-      if (!email || !email.includes("@")) return alert("계정 식별용 구글 이메일을 입력해 주세요.");
-      if (!nick) return alert("로블록스 닉네임을 입력해 주세요.");
-
-      const foundRank = newFormRoles.find((r) => RANK_SET.has(r)) || "";
-      const unit = document.getElementById("inUnit").value.trim() || (newFormRoles.find((r) => !RANK_SET.has(r) && r !== "Admin" && r !== "Mod") || "");
-      const post = document.getElementById("inPost").value.trim();
-
-      try {
-        await rest("roster", {
-          method: "POST",
-          body: JSON.stringify([{
-            nick,
-            rank: foundRank,
-            unit,
-            role: packRoleList(newFormRoles, post),
-            week_p: Number(document.getElementById("inWeekP").value || 0),
-            min_p: Number(document.getElementById("inMinP").value || 0),
-            unfulfilled: packMemberExtra({
-              email,
-              discord: document.getElementById("inDiscord").value.trim(),
-              pwHash: "",
-              warn: 0,
-              joinDate: todayStr(),
-              activity: 0,
-              status: "정상",
-              note: ""
-            })
-          }])
-        });
-        ["inEmail", "inNick", "inDiscord", "inUnit", "inPost", "inWeekP", "inMinP"].forEach((id) => (document.getElementById(id).value = ""));
-        newFormRoles = [];
-        renderNewFormRoles();
-        await reloadAll();
-      } catch (e) {
-        alert("인원 등록 실패: " + e.message);
-      }
     }
 
     function toggleMemberEdit(id) {
@@ -2304,92 +1859,12 @@
       renderRosterAdmin();
     }
 
-    async function modMemberPt(id, cur, diff) {
-      if (!canModPlus()) return alert("관리패널 권한이 필요합니다.");
-      try {
-        await rest(`roster?id=eq.${encodeURIComponent(id)}`, {
-          method: "PATCH",
-          body: JSON.stringify({ week_p: Number(cur || 0) + Number(diff) })
-        });
-        await reloadAll();
-      } catch (e) {
-        alert("포인트 수정 실패: " + e.message);
-      }
-    }
-
-    async function setDirectMemberPt(id, cur) {
-      if (!canModPlus()) return alert("관리패널 권한이 필요합니다.");
-      const val = prompt("새 주간 포인트를 입력하세요", String(cur ?? 0));
-      if (val === null) return;
-      const num = Number(val);
-      if (Number.isNaN(num)) return alert("숫자만 입력해 주세요.");
-      try {
-        await rest(`roster?id=eq.${encodeURIComponent(id)}`, {
-          method: "PATCH",
-          body: JSON.stringify({ week_p: num })
-        });
-        await reloadAll();
-      } catch (e) {
-        alert("포인트 수정 실패: " + e.message);
-      }
-    }
-
-    async function saveMemberEdit(id) {
-      if (!canModPlus()) return alert("관리패널 권한이 필요합니다.");
-      const raw = rosterData.find((x) => String(x.id) === String(id));
-      if (!raw) return;
-      const prevMeta = parseMemberMeta(raw);
-
-      const email = document.getElementById(`e_email_${id}`).value.trim().toLowerCase();
-      const nick = document.getElementById(`e_nick_${id}`).value.trim();
-      if (!nick) return alert("닉네임은 비워둘 수 없습니다.");
-
-      const nextRoles = editFormRolesMap[id] || prevMeta.roles;
-      const foundRank = nextRoles.find((r) => RANK_SET.has(r)) || raw.rank || "";
-      const post = document.getElementById(`e_post_${id}`).value.trim();
-
-      try {
-        await rest(`roster?id=eq.${encodeURIComponent(id)}`, {
-          method: "PATCH",
-          body: JSON.stringify({
-            nick,
-            rank: foundRank,
-            unit: document.getElementById(`e_unit_${id}`).value.trim(),
-            role: packRoleList(nextRoles, post),
-            week_p: Number(document.getElementById(`e_wp_${id}`).value || 0),
-            min_p: Number(document.getElementById(`e_mp_${id}`).value || 0),
-            unfulfilled: packMemberExtra({
-              ...prevMeta,
-              email,
-              discord: document.getElementById(`e_disc_${id}`).value.trim()
-            })
-          })
-        });
-        editingMemberId = null;
-        await reloadAll();
-      } catch (e) {
-        alert("인원 수정 실패: " + e.message);
-      }
-    }
-
-    async function delMember(id) {
-      if (!canDeleteMember()) return alert("인원 삭제는 소유자, Admin 또는 Mod만 가능합니다.");
-      if (!confirm("이 인원 및 연결된 계정 역할을 삭제할까요?")) return;
-      try {
-        await rest(`roster?id=eq.${encodeURIComponent(id)}`, { method: "DELETE" });
-        if (String(editingMemberId) === String(id)) editingMemberId = null;
-        await reloadAll();
-      } catch (e) {
-        alert("인원 삭제 실패: " + e.message);
-      }
-    }
-
     function renderRosterAdmin() {
       const msgEl = document.getElementById("rosterMsg");
       const listEl = document.getElementById("rosterAdminList");
       if (!msgEl || !listEl) return;
 
-      msgEl.textContent = `총 ${rosterData.length}명 (계정별 비밀번호 및 복수 역할 유지)`;
+      msgEl.textContent = `총 ${rosterData.length}명 (테이블 직접 접근 잠금 · 비밀번호 해시 비공개)`;
       const q = (document.getElementById("searchRoster")?.value || "").trim().toLowerCase();
       const rf = document.getElementById("filterRole")?.value || "";
 
@@ -2429,17 +1904,12 @@
             }).join("")
           : `<span class="chip">일반 인원</span>`;
 
-        const pwChip = meta.pwHash
-          ? `<span class="chip chip-ok">비번설정됨</span>`
-          : `<span class="chip chip-gold">미설정</span>`;
-
         return `
           <div class="item-box">
             <div class="item-head">
               <div>
                 <strong>${esc(m.nick)}</strong>
                 ${meta.email ? `<span class="meta"> · ${esc(meta.email)}</span>` : `<span class="chip chip-gold">계정 미연결</span>`}
-                ${pwChip}
                 <div style="margin-top:4px;">${roleChips}</div>
                 <div class="meta" style="margin-top:3px;">소속: ${esc(m.unit || "-")}${meta.post ? " · 직책: " + esc(meta.post) : ""}${meta.discord ? " · 디코: " + esc(meta.discord) : ""}</div>
               </div>
@@ -2450,26 +1920,22 @@
             </div>
 
             <div class="member-actions">
-              <button class="btn btn-ok btn-sm" onclick="modMemberPt(${m.id}, ${w}, 1)">+1점</button>
-              <button class="btn btn-ok btn-sm" onclick="modMemberPt(${m.id}, ${w}, 5)">+5점</button>
-              <button class="btn btn-ghost btn-sm" onclick="modMemberPt(${m.id}, ${w}, -1)">-1점</button>
-              <button class="btn btn-ghost btn-sm" onclick="setDirectMemberPt(${m.id}, ${w})">직접입력</button>
-              <button class="btn btn-ghost btn-sm" onclick="toggleMemberEdit(${m.id})">${open ? "닫기" : "복수 역할·권한 관리"}</button>
-              <button class="btn btn-bad btn-sm" onclick="delMember(${m.id})" ${delOk ? "" : "disabled"}>삭제</button>
+              <button class="btn btn-ghost btn-sm" onclick="toggleMemberEdit(${m.id})">${open ? "닫기" : "복수 역할·권한 보기"}</button>
+              <button class="btn btn-bad btn-sm" ${delOk ? "" : "disabled"} onclick="alert('쓰기/삭제 RPC 연결 단계에서 처리됩니다.')">삭제</button>
             </div>
 
             <div class="drawer ${open ? "open" : ""}">
               <div class="grid grid-3">
-                <div><label>구글 이메일 (계정 고정)</label><input id="e_email_${m.id}" value="${esc(meta.email)}" placeholder="member@gmail.com" /></div>
-                <div><label>로블록스 닉네임</label><input id="e_nick_${m.id}" value="${esc(m.nick)}" /></div>
-                <div><label>디스코드 닉네임</label><input id="e_disc_${m.id}" value="${esc(meta.discord)}" /></div>
-                <div><label>소속 부대/기관</label><input id="e_unit_${m.id}" value="${esc(m.unit || "")}" /></div>
-                <div><label>직책 / 보직</label><input id="e_post_${m.id}" value="${esc(meta.post || "")}" /></div>
+                <div><label>구글 이메일</label><input id="e_email_${m.id}" value="${esc(meta.email)}" readonly /></div>
+                <div><label>로블록스 닉네임</label><input id="e_nick_${m.id}" value="${esc(m.nick)}" readonly /></div>
+                <div><label>디스코드 닉네임</label><input id="e_disc_${m.id}" value="${esc(meta.discord)}" readonly /></div>
+                <div><label>소속 부대/기관</label><input id="e_unit_${m.id}" value="${esc(m.unit || "")}" readonly /></div>
+                <div><label>직책 / 보직</label><input id="e_post_${m.id}" value="${esc(meta.post || "")}" readonly /></div>
                 <div>
                   <label>주간 / 목표 포인트</label>
                   <div style="display:flex; gap:6px;">
-                    <input id="e_wp_${m.id}" type="number" step="0.5" value="${w}" />
-                    <input id="e_mp_${m.id}" type="number" step="0.5" value="${min}" />
+                    <input id="e_wp_${m.id}" type="number" step="0.5" value="${w}" readonly />
+                    <input id="e_mp_${m.id}" type="number" step="0.5" value="${min}" readonly />
                   </div>
                 </div>
               </div>
@@ -2483,7 +1949,7 @@
                   </div>
                 </div>
                 <div>
-                  <label>보유 중인 복수 역할·권한 (× 클릭 시 회수)</label>
+                  <label>보유 중인 복수 역할·권한</label>
                   <div class="role-tag-wrap">
                     ${
                       editRoles.length
@@ -2493,8 +1959,6 @@
                   </div>
                 </div>
               </div>
-
-              <button class="btn btn-sm" onclick="saveMemberEdit(${m.id})">계정 역할·정보 영구 저장</button>
             </div>
           </div>
         `;
@@ -2519,10 +1983,6 @@
               <span class="chip ${x.approved ? "chip-ok" : "chip-gold"}">${x.approved ? "인가완료" : "미인가"}</span>
               <span class="chip ${x.processed ? "chip-ok" : ""}">${x.processed ? `처리완료 (${esc(x.processedBy)})` : "미처리"}</span>
               <div class="meta" style="margin-top:3px;">작성자: ${esc(x.author)} · 일자: ${esc(x.date)}</div>
-            </div>
-            <div class="toolbar">
-              <button class="btn btn-ok btn-sm" onclick="setWorkflowFlag(${x.id}, 'approve')">인가</button>
-              <button class="btn btn-sm" onclick="setWorkflowFlag(${x.id}, 'process')">처리</button>
             </div>
           </div>
         </div>
@@ -2619,38 +2079,6 @@
           </div>
         </div>
       `;
-    }
-
-    async function saveProfileData() {
-      if (!canAuthWrite()) return alert("로그인이 필요합니다.");
-      const id = document.getElementById("profileMemberSelect").value;
-      const m = rosterData.find((x) => String(x.id) === String(id));
-      if (!m) return;
-
-      const meta = parseMemberMeta(m);
-      const isMine = meta.email && currentAccount.email && meta.email === currentAccount.email.toLowerCase();
-      if (!isMine && !canModPlus()) return alert("본인 프로필 또는 지휘/관리 권한자만 수정할 수 있습니다.");
-
-      const weekP = Number(document.getElementById("profWeekP").value || 0);
-      const minP = Number(document.getElementById("profMinP").value || 0);
-      const warn = Number(document.getElementById("profWarn").value || 0);
-      const joinDate = document.getElementById("profJoinDate").value || todayStr();
-
-      try {
-        await rest(`roster?id=eq.${encodeURIComponent(id)}`, {
-          method: "PATCH",
-          body: JSON.stringify({
-            week_p: weekP,
-            min_p: minP,
-            unfulfilled: packMemberExtra({ ...meta, warn, joinDate })
-          })
-        });
-        await reloadAll();
-        document.getElementById("profileMemberSelect").value = id;
-        renderProfile();
-      } catch (e) {
-        alert("프로필 저장 실패: " + e.message);
-      }
     }
 
     function renderAllViews() {
