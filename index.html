@@ -6,52 +6,56 @@
   <title>총무력부 인사정보체계 || Ministry of Defense AHRAS</title>
   <style>
     :root {
-      --bg: #070a10;
-      --bg-grad: radial-gradient(ellipse 90% 45% at 50% -8%, rgba(56, 189, 248, 0.16), transparent 72%);
-      --panel: rgba(16, 22, 33, 0.95);
-      --panel-2: rgba(23, 31, 46, 0.95);
-      --panel-3: rgba(10, 14, 22, 0.85);
-      --line: rgba(148, 163, 184, 0.15);
-      --line-hi: rgba(148, 163, 184, 0.28);
-      --ink: #f1f5f9;
-      --muted: #8b9bb4;
-      --accent: #38bdf8;
-      --accent-bg: rgba(56, 189, 248, 0.14);
-      --gold: #f59e0b;
-      --gold-bg: rgba(245, 158, 11, 0.15);
-      --ok: #22c55e;
-      --ok-bg: rgba(34, 197, 94, 0.15);
-      --bad: #ef4444;
-      --bad-bg: rgba(239, 68, 68, 0.15);
-      --purple: #a78bfa;
-      --purple-bg: rgba(167, 139, 250, 0.15);
-      --shadow: 0 14px 36px rgba(0, 0, 0, 0.48);
+      --bg: #ffffff;
+      --surface: #ffffff;
+      --surface-alt: #f8f9fa;
+      --ink: #111111;
+      --muted: #555555;
+      --line: #d4d4d8;
+      --line-strong: #111111;
+      --accent: #111111;
+      --ok-bg: #f0fdf4;
+      --ok-ink: #166534;
+      --ok-line: #86efac;
+      --warn-bg: #fffbeb;
+      --warn-ink: #92400e;
+      --warn-line: #fcd34d;
+      --bad-bg: #fef2f2;
+      --bad-ink: #991b1b;
+      --bad-line: #fca5a5;
     }
 
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+      border-radius: 0;
+    }
 
     body {
       margin: 0;
       min-height: 100vh;
-      background-color: var(--bg);
-      background-image: var(--bg-grad);
+      background: var(--bg);
       color: var(--ink);
       font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Segoe UI", sans-serif;
       line-height: 1.5;
-      padding: 14px 12px 56px;
+      padding: 16px 14px 60px;
       -webkit-font-smoothing: antialiased;
     }
 
-    .wrap { max-width: 1020px; margin: 0 auto; }
-    .auth-wrap { max-width: 480px; margin: 24px auto 0; }
+    .wrap {
+      max-width: 1020px;
+      margin: 0 auto;
+    }
+
+    .auth-wrap {
+      max-width: 480px;
+      margin: 28px auto 0;
+    }
 
     .top-header {
-      background: linear-gradient(155deg, rgba(22, 31, 47, 0.98), rgba(12, 17, 27, 0.98));
-      border: 1px solid var(--line-hi);
-      border-radius: 16px;
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
       padding: 16px 18px;
-      box-shadow: var(--shadow);
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
 
     .brand-row {
@@ -62,41 +66,74 @@
       flex-wrap: wrap;
     }
 
-    .brand-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
 
     .emblem {
-      width: 46px;
-      height: 46px;
-      border-radius: 12px;
-      background: linear-gradient(145deg, rgba(56, 189, 248, 0.18), rgba(30, 58, 138, 0.35));
-      border: 1px solid rgba(56, 189, 248, 0.35);
+      width: 42px;
+      height: 42px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface-alt);
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
     }
 
-    .main-title { margin: 0; font-size: 1.15rem; font-weight: 800; letter-spacing: -0.02em; }
-    .sub-title { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+    .main-title {
+      margin: 0;
+      font-size: 1.12rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .sub-title {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
 
     .conn-badge {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 5px 11px;
-      border-radius: 999px;
+      padding: 4px 10px;
       font-size: 0.75rem;
       font-weight: 700;
-      background: var(--panel-3);
-      border: 1px solid var(--line-hi);
+      background: var(--surface-alt);
+      border: 1px solid var(--line);
       color: var(--muted);
     }
 
-    .conn-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
-    .conn-badge.ok { color: #86efac; border-color: rgba(34, 197, 94, 0.35); background: rgba(20, 83, 45, 0.28); }
-    .conn-badge.ok .conn-dot { background: var(--ok); }
-    .conn-badge.err { color: #fca5a5; border-color: rgba(239, 68, 68, 0.35); background: rgba(127, 29, 29, 0.28); }
-    .conn-badge.err .conn-dot { background: var(--bad); }
+    .conn-dot {
+      width: 7px;
+      height: 7px;
+      background: var(--muted);
+    }
+
+    .conn-badge.ok {
+      color: var(--ok-ink);
+      border-color: var(--ok-line);
+      background: var(--ok-bg);
+    }
+
+    .conn-badge.ok .conn-dot {
+      background: #16a34a;
+    }
+
+    .conn-badge.err {
+      color: var(--bad-ink);
+      border-color: var(--bad-line);
+      background: var(--bad-bg);
+    }
+
+    .conn-badge.err .conn-dot {
+      background: #dc2626;
+    }
 
     .auth-strip {
       display: flex;
@@ -113,53 +150,55 @@
     .auth-pill {
       display: inline-block;
       padding: 3px 10px;
-      border-radius: 999px;
-      font-size: 0.74rem;
+      font-size: 0.75rem;
       font-weight: 700;
-      background: var(--accent-bg);
-      color: var(--accent);
-      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: var(--surface-alt);
+      color: var(--ink);
+      border: 1px solid var(--line-strong);
     }
 
     .main-tabs {
       display: flex;
-      gap: 6px;
+      gap: 0;
       overflow-x: auto;
-      padding-bottom: 4px;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
+      border-left: 1px solid var(--line-strong);
+      border-top: 1px solid var(--line-strong);
+      border-bottom: 1px solid var(--line-strong);
       scrollbar-width: thin;
     }
 
     .main-tab {
       flex: 1 0 auto;
-      padding: 10px 12px;
-      border-radius: 11px;
-      border: 1px solid var(--line);
-      background: var(--panel);
+      padding: 10px 14px;
+      border: 0;
+      border-right: 1px solid var(--line-strong);
+      background: var(--surface);
       color: var(--muted);
-      font-weight: 800;
+      font-weight: 700;
       font-size: 0.84rem;
       cursor: pointer;
       white-space: nowrap;
-      transition: all 0.14s ease;
     }
 
     .main-tab.active {
-      background: linear-gradient(180deg, #ffffff, #e2e8f0);
-      color: #070a10;
-      border-color: #ffffff;
+      background: var(--ink);
+      color: #ffffff;
     }
 
-    .page { display: none; }
-    .page.active { display: block; }
+    .page {
+      display: none;
+    }
+
+    .page.active {
+      display: block;
+    }
 
     .card {
-      background: var(--panel);
+      background: var(--surface);
       border: 1px solid var(--line);
-      border-radius: 15px;
       padding: 16px;
-      box-shadow: var(--shadow);
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
 
     .card-head {
@@ -168,10 +207,17 @@
       align-items: center;
       gap: 10px;
       flex-wrap: wrap;
+      padding-bottom: 10px;
       margin-bottom: 12px;
+      border-bottom: 1px solid var(--line);
     }
 
-    .card-title { margin: 0; font-size: 1rem; font-weight: 800; letter-spacing: -0.01em; }
+    .card-title {
+      margin: 0;
+      font-size: 0.98rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
 
     .grid {
       display: grid;
@@ -181,25 +227,28 @@
     }
 
     @media (min-width: 680px) {
-      .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .grid-3 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
     }
 
-    .field { margin-bottom: 10px; }
+    .field {
+      margin-bottom: 10px;
+    }
 
     label {
       display: block;
       font-size: 0.74rem;
       color: var(--muted);
       margin-bottom: 4px;
-      font-weight: 600;
+      font-weight: 700;
     }
 
     input, select, textarea {
       width: 100%;
-      padding: 9px 11px;
-      border-radius: 10px;
-      border: 1px solid var(--line);
-      background: var(--panel-3);
+      padding: 9px 10px;
+      border: 1px solid #a1a1aa;
+      background: #ffffff;
       color: var(--ink);
       font-size: 0.85rem;
       font-family: inherit;
@@ -207,51 +256,108 @@
     }
 
     input:focus, select:focus, textarea:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px var(--accent-bg);
+      border-color: var(--line-strong);
     }
 
-    textarea { min-height: 92px; resize: vertical; }
+    textarea {
+      min-height: 92px;
+      resize: vertical;
+    }
 
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 5px;
-      padding: 9px 14px;
-      border-radius: 10px;
-      border: 1px solid transparent;
-      background: linear-gradient(180deg, #3b82f6, #2563eb);
-      color: #fff;
+      padding: 8px 13px;
+      border: 1px solid var(--line-strong);
+      background: var(--ink);
+      color: #ffffff;
       font-weight: 700;
-      font-size: 0.83rem;
+      font-size: 0.82rem;
       cursor: pointer;
     }
 
-    .btn-block { width: 100%; }
-    .btn:disabled { opacity: 0.42; cursor: not-allowed; }
-    .btn-ghost { background: rgba(148, 163, 184, 0.12); color: var(--ink); border-color: var(--line-hi); }
-    .btn-ok { background: var(--ok-bg); color: #86efac; border-color: rgba(34, 197, 94, 0.35); }
-    .btn-warn { background: var(--gold-bg); color: #fcd34d; border-color: rgba(245, 158, 11, 0.35); }
-    .btn-bad { background: var(--bad-bg); color: #fca5a5; border-color: rgba(239, 68, 68, 0.35); }
-    .btn-sm { padding: 5px 9px; font-size: 0.75rem; border-radius: 8px; }
+    .btn:hover {
+      background: #27272a;
+    }
 
-    .toolbar { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
-    .meta { font-size: 0.78rem; color: var(--muted); }
+    .btn-block {
+      width: 100%;
+    }
+
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-ghost {
+      background: #ffffff;
+      color: var(--ink);
+      border-color: var(--line);
+    }
+
+    .btn-ghost:hover {
+      background: var(--surface-alt);
+      border-color: var(--line-strong);
+    }
+
+    .btn-ok {
+      background: var(--ok-bg);
+      color: var(--ok-ink);
+      border-color: var(--ok-line);
+    }
+
+    .btn-warn {
+      background: var(--warn-bg);
+      color: var(--warn-ink);
+      border-color: var(--warn-line);
+    }
+
+    .btn-bad {
+      background: var(--bad-bg);
+      color: var(--bad-ink);
+      border-color: var(--bad-line);
+    }
+
+    .btn-sm {
+      padding: 5px 9px;
+      font-size: 0.75rem;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
 
     .divider-box {
-      margin: 14px 0;
-      padding-top: 14px;
+      margin: 16px 0 4px;
+      padding-top: 16px;
       border-top: 1px solid var(--line);
     }
 
-    .sub-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+    .sub-tabs {
+      display: flex;
+      gap: 0;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+      border-left: 1px solid var(--line);
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
 
     .sub-tab {
       padding: 7px 12px;
-      border-radius: 9px;
-      border: 1px solid var(--line);
-      background: var(--panel-2);
+      border: 0;
+      border-right: 1px solid var(--line);
+      background: var(--surface);
       color: var(--muted);
       font-weight: 700;
       font-size: 0.8rem;
@@ -259,21 +365,21 @@
     }
 
     .sub-tab.active {
-      background: var(--accent-bg);
-      color: var(--accent);
-      border-color: rgba(56, 189, 248, 0.38);
+      background: var(--surface-alt);
+      color: var(--ink);
+      box-shadow: inset 0 -2px 0 var(--line-strong);
     }
 
     .item-box {
-      background: var(--panel-2);
+      background: var(--surface);
       border: 1px solid var(--line);
-      border-radius: 12px;
       padding: 12px 14px;
       margin-bottom: 8px;
-      transition: border-color 0.14s ease;
     }
 
-    .item-box:hover { border-color: var(--line-hi); }
+    .item-box:hover {
+      border-color: var(--line-strong);
+    }
 
     .item-head {
       display: flex;
@@ -283,24 +389,45 @@
       flex-wrap: wrap;
     }
 
-    .item-title { font-weight: 800; font-size: 0.94rem; cursor: pointer; }
-    .item-title:hover { color: var(--accent); }
+    .item-title {
+      font-weight: 800;
+      font-size: 0.94rem;
+      cursor: pointer;
+    }
+
+    .item-title:hover {
+      text-decoration: underline;
+    }
 
     .chip {
       display: inline-block;
-      font-size: 0.69rem;
+      font-size: 0.7rem;
       font-weight: 700;
       padding: 2px 7px;
-      border-radius: 6px;
       margin: 2px 3px 2px 0;
+      border: 1px solid var(--line);
+      background: var(--surface-alt);
+      color: var(--ink);
       vertical-align: middle;
     }
 
-    .chip-cyan { background: var(--accent-bg); color: var(--accent); border: 1px solid rgba(56, 189, 248, 0.25); }
-    .chip-gold { background: var(--gold-bg); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.3); }
-    .chip-ok { background: var(--ok-bg); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.32); }
-    .chip-purple { background: var(--purple-bg); color: #ddd6fe; border: 1px solid rgba(167, 139, 250, 0.32); }
-    .chip-bad { background: var(--bad-bg); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.32); }
+    .chip-gold {
+      background: var(--warn-bg);
+      color: var(--warn-ink);
+      border-color: var(--warn-line);
+    }
+
+    .chip-ok {
+      background: var(--ok-bg);
+      color: var(--ok-ink);
+      border-color: var(--ok-line);
+    }
+
+    .chip-bad {
+      background: var(--bad-bg);
+      color: var(--bad-ink);
+      border-color: var(--bad-line);
+    }
 
     .item-detail {
       display: none;
@@ -309,10 +436,12 @@
       border-top: 1px solid var(--line);
       white-space: pre-wrap;
       font-size: 0.86rem;
-      color: #dce6f2;
+      color: var(--ink);
     }
 
-    .item-detail.open { display: block; }
+    .item-detail.open {
+      display: block;
+    }
 
     .member-actions {
       display: flex;
@@ -327,12 +456,13 @@
       display: none;
       margin-top: 10px;
       padding: 12px;
-      border-radius: 10px;
-      background: var(--panel-3);
-      border: 1px solid var(--line-hi);
+      background: var(--surface-alt);
+      border: 1px solid var(--line);
     }
 
-    .drawer.open { display: block; }
+    .drawer.open {
+      display: block;
+    }
 
     .role-tag-wrap {
       display: flex;
@@ -346,18 +476,17 @@
       align-items: center;
       gap: 5px;
       padding: 3px 8px;
-      border-radius: 999px;
       font-size: 0.72rem;
       font-weight: 700;
-      background: var(--accent-bg);
-      color: var(--accent);
-      border: 1px solid rgba(56, 189, 248, 0.3);
+      background: #ffffff;
+      color: var(--ink);
+      border: 1px solid var(--line-strong);
     }
 
     .role-pill.perm {
       background: var(--bad-bg);
-      color: #fca5a5;
-      border-color: rgba(239, 68, 68, 0.35);
+      color: var(--bad-ink);
+      border-color: var(--bad-line);
     }
 
     .role-pill button {
@@ -381,16 +510,23 @@
     .cal-grid {
       display: grid;
       grid-template-columns: repeat(7, minmax(0, 1fr));
-      gap: 5px;
+      gap: 4px;
     }
 
-    .cal-dow { text-align: center; font-size: 0.72rem; font-weight: 700; color: var(--muted); padding: 4px 0; }
+    .cal-dow {
+      text-align: center;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--muted);
+      padding: 4px 0;
+      background: var(--surface-alt);
+      border: 1px solid var(--line);
+    }
 
     .cal-day {
-      min-height: 62px;
-      background: var(--panel-3);
+      min-height: 60px;
+      background: #ffffff;
       border: 1px solid var(--line);
-      border-radius: 9px;
       padding: 6px;
       cursor: pointer;
       display: flex;
@@ -398,15 +534,27 @@
       justify-content: space-between;
     }
 
-    .cal-day.empty { background: transparent; border-color: transparent; cursor: default; }
-    .cal-day.selected { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-bg); }
-    .cal-day-num { font-size: 0.78rem; font-weight: 700; }
+    .cal-day.empty {
+      background: var(--surface-alt);
+      cursor: default;
+    }
+
+    .cal-day.selected {
+      border-color: var(--line-strong);
+      box-shadow: inset 0 0 0 1px var(--line-strong);
+    }
+
+    .cal-day-num {
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
     .cal-ev-dot {
       font-size: 0.66rem;
       font-weight: 700;
-      color: #fde68a;
-      background: var(--gold-bg);
-      border-radius: 4px;
+      color: var(--warn-ink);
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-line);
       padding: 1px 4px;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -415,18 +563,17 @@
 
     .progress-track {
       width: 100%;
-      height: 14px;
-      border-radius: 999px;
-      background: var(--panel-3);
-      border: 1px solid var(--line-hi);
+      height: 12px;
+      background: var(--surface-alt);
+      border: 1px solid var(--line-strong);
       overflow: hidden;
       margin: 8px 0;
     }
 
     .progress-fill {
       height: 100%;
-      background: linear-gradient(90deg, #2563eb, #38bdf8, #22c55e);
-      transition: width 0.25s ease;
+      background: var(--ink);
+      transition: width 0.2s ease;
     }
 
     .profile-grid {
@@ -437,23 +584,32 @@
     }
 
     @media (min-width: 680px) {
-      .profile-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .profile-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
     }
 
     .p-box {
-      background: var(--panel-2);
+      background: var(--surface-alt);
       border: 1px solid var(--line);
-      border-radius: 11px;
-      padding: 11px 12px;
+      padding: 10px 12px;
     }
 
-    .p-label { font-size: 0.72rem; color: var(--muted); }
-    .p-val { font-size: 1rem; font-weight: 800; margin-top: 3px; }
+    .p-label {
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .p-val {
+      font-size: 1rem;
+      font-weight: 800;
+      margin-top: 3px;
+    }
 
     .doc-link {
       display: inline-block;
       margin-top: 6px;
-      color: var(--accent);
+      color: var(--ink);
       font-size: 0.8rem;
       font-weight: 700;
       text-decoration: underline;
@@ -466,20 +622,21 @@
       color: var(--muted);
       font-size: 0.82rem;
       border: 1px dashed var(--line);
-      border-radius: 10px;
+      background: var(--surface-alt);
     }
   </style>
 </head>
 <body>
-  <!-- 첫 화면: 로그인 및 아래 회원가입 -->
   <div id="gateScreen" class="auth-wrap">
     <div class="top-header" style="margin-bottom:12px;">
       <div class="brand-row">
         <div class="brand-left">
           <div class="emblem" aria-hidden="true">
-            <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
-              <path d="M12 2L4 5.5V11.5C4 16.8 7.4 21.1 12 22.5C16.6 21.1 20 16.8 20 11.5V5.5L12 2Z" stroke="#38bdf8" stroke-width="1.8" fill="rgba(56,189,248,0.14)"/>
-              <path d="M12 6.5L13.5 10L17.2 10.3L14.3 12.7L15.2 16.4L12 14.4L8.8 16.4L9.7 12.7L6.8 10.3L10.5 10L12 6.5Z" fill="#f59e0b"/>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <rect x="4" y="3" width="16" height="18" stroke="#111111" stroke-width="1.8"/>
+              <line x1="8" y1="8" x2="16" y2="8" stroke="#111111" stroke-width="1.8"/>
+              <line x1="8" y1="12" x2="16" y2="12" stroke="#111111" stroke-width="1.8"/>
+              <line x1="8" y1="16" x2="13" y2="16" stroke="#111111" stroke-width="1.8"/>
             </svg>
           </div>
           <div>
@@ -495,9 +652,9 @@
     </div>
 
     <div class="card">
-      <div class="card-head" style="margin-bottom:8px;">
+      <div class="card-head" style="margin-bottom:10px;">
         <h2 class="card-title">로그인</h2>
-        <span class="meta">계정 도용 방지를 위해 비밀번호를 확인합니다</span>
+        <span class="meta">계정 비밀번호 확인</span>
       </div>
       <div class="field">
         <label>구글 이메일 *</label>
@@ -510,9 +667,9 @@
       <button type="button" class="btn btn-block" onclick="loginAccount()">로그인</button>
 
       <div class="divider-box">
-        <div class="card-head" style="margin-bottom:8px;">
+        <div class="card-head" style="margin-bottom:10px;">
           <h2 class="card-title">회원가입하기</h2>
-          <span class="meta">처음 접속하는 인원은 계정을 등록하세요</span>
+          <span class="meta">신규 계정 등록</span>
         </div>
         <div class="field">
           <label>구글 이메일 *</label>
@@ -528,7 +685,7 @@
         </div>
         <div class="grid">
           <div>
-            <label>비밀번호 설정 (4자 이상) *</label>
+            <label>비밀번호 (4자 이상) *</label>
             <input id="regPw" type="password" placeholder="비밀번호 입력" autocomplete="new-password" />
           </div>
           <div>
@@ -536,20 +693,21 @@
             <input id="regPw2" type="password" placeholder="비밀번호 재입력" autocomplete="new-password" />
           </div>
         </div>
-        <button type="button" class="btn btn-ok btn-block" onclick="registerAccount()">회원가입하기</button>
+        <button type="button" class="btn btn-ghost btn-block" onclick="registerAccount()">회원가입하기</button>
       </div>
     </div>
   </div>
 
-  <!-- 로그인 후 포털 본문 -->
   <div id="portalScreen" class="wrap" style="display:none;">
     <header class="top-header">
       <div class="brand-row">
         <div class="brand-left">
           <div class="emblem" aria-hidden="true">
-            <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
-              <path d="M12 2L4 5.5V11.5C4 16.8 7.4 21.1 12 22.5C16.6 21.1 20 16.8 20 11.5V5.5L12 2Z" stroke="#38bdf8" stroke-width="1.8" fill="rgba(56,189,248,0.14)"/>
-              <path d="M12 6.5L13.5 10L17.2 10.3L14.3 12.7L15.2 16.4L12 14.4L8.8 16.4L9.7 12.7L6.8 10.3L10.5 10L12 6.5Z" fill="#f59e0b"/>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <rect x="4" y="3" width="16" height="18" stroke="#111111" stroke-width="1.8"/>
+              <line x1="8" y1="8" x2="16" y2="8" stroke="#111111" stroke-width="1.8"/>
+              <line x1="8" y1="12" x2="16" y2="12" stroke="#111111" stroke-width="1.8"/>
+              <line x1="8" y1="16" x2="13" y2="16" stroke="#111111" stroke-width="1.8"/>
             </svg>
           </div>
           <div>
@@ -1698,7 +1856,7 @@
             <div class="item-head">
               <div class="item-title" onclick="toggleOpen('${key}')">
                 ${esc(n.title)}
-                <span class="chip ${n.sub === "주요 공지" ? "chip-gold" : "chip-cyan"}">${esc(n.sub)}</span>
+                <span class="chip ${n.sub === "주요 공지" ? "chip-gold" : ""}">${esc(n.sub)}</span>
               </div>
               <div class="meta">작성자: ${esc(n.author)} · 날짜: ${esc(n.date)}</div>
             </div>
@@ -1772,7 +1930,7 @@
             <div class="item-head">
               <div>
                 <div class="item-title" onclick="toggleOpen('${key}')">
-                  ${esc(s.title)} <span class="chip chip-cyan">${esc(s.date)}</span>
+                  ${esc(s.title)} <span class="chip">${esc(s.date)}</span>
                 </div>
                 <div class="meta" style="margin-top:3px;">작성자: ${esc(s.author)} · 작성문: ${esc(s.summary)}</div>
               </div>
@@ -1896,7 +2054,7 @@
                 <div class="item-title" onclick="toggleOpen('${key}')">
                   ${esc(r.title)}
                   <span class="chip ${r.approved ? "chip-ok" : "chip-gold"}">${r.approved ? "인가됨" : "인가대기"}</span>
-                  <span class="chip ${r.processed ? "chip-cyan" : "chip-purple"}">${r.processed ? "처리완료" : "미처리"}</span>
+                  <span class="chip ${r.processed ? "chip-ok" : ""}">${r.processed ? "처리완료" : "미처리"}</span>
                 </div>
                 <div class="meta" style="margin-top:3px;">작성자: ${esc(r.author)} · 작성일: ${esc(r.date)}</div>
               </div>
@@ -1956,7 +2114,7 @@
                 <div class="item-title" onclick="toggleOpen('${key}')">
                   ${esc(r.title)}
                   <span class="chip ${r.approved ? "chip-ok" : "chip-gold"}">${r.approved ? "인가됨" : "인가대기"}</span>
-                  <span class="chip ${r.processed ? "chip-cyan" : "chip-purple"}">${r.processed ? "처리완료" : "미처리"}</span>
+                  <span class="chip ${r.processed ? "chip-ok" : ""}">${r.processed ? "처리완료" : "미처리"}</span>
                 </div>
                 <div class="meta" style="margin-top:3px;">작성자: ${esc(r.author)} · 작성일: ${esc(r.date)}</div>
               </div>
@@ -2266,10 +2424,10 @@
 
         const roleChips = meta.roles.length
           ? meta.roles.map((r) => {
-              const cls = r === "Admin" ? "chip-bad" : r === "Mod" ? "chip-purple" : RANK_SET.has(r) ? "chip-gold" : "chip-cyan";
+              const cls = r === "Admin" ? "chip-bad" : r === "Mod" ? "chip-gold" : "";
               return `<span class="chip ${cls}">${esc(r)}</span>`;
             }).join("")
-          : `<span class="chip chip-cyan">일반 인원</span>`;
+          : `<span class="chip">일반 인원</span>`;
 
         const pwChip = meta.pwHash
           ? `<span class="chip chip-ok">비번설정됨</span>`
@@ -2357,9 +2515,9 @@
           <div class="item-head">
             <div>
               <strong>${esc(x.title)}</strong>
-              <span class="chip chip-cyan">${esc(x.sub)}</span>
+              <span class="chip">${esc(x.sub)}</span>
               <span class="chip ${x.approved ? "chip-ok" : "chip-gold"}">${x.approved ? "인가완료" : "미인가"}</span>
-              <span class="chip ${x.processed ? "chip-ok" : "chip-purple"}">${x.processed ? `처리완료 (${esc(x.processedBy)})` : "미처리"}</span>
+              <span class="chip ${x.processed ? "chip-ok" : ""}">${x.processed ? `처리완료 (${esc(x.processedBy)})` : "미처리"}</span>
               <div class="meta" style="margin-top:3px;">작성자: ${esc(x.author)} · 일자: ${esc(x.date)}</div>
             </div>
             <div class="toolbar">
@@ -2420,8 +2578,8 @@
       document.getElementById("profJoinDate").value = meta.joinDate;
 
       const roleChips = meta.roles.length
-        ? meta.roles.map((r) => `<span class="chip ${r === "Admin" ? "chip-bad" : r === "Mod" ? "chip-purple" : "chip-cyan"}">${esc(r)}</span>`).join("")
-        : `<span class="chip chip-cyan">일반 인원</span>`;
+        ? meta.roles.map((r) => `<span class="chip ${r === "Admin" ? "chip-bad" : r === "Mod" ? "chip-gold" : ""}">${esc(r)}</span>`).join("")
+        : `<span class="chip">일반 인원</span>`;
 
       box.innerHTML = `
         <div class="item-box">
@@ -2452,7 +2610,7 @@
             </div>
             <div class="p-box">
               <div class="p-label">경고 횟수</div>
-              <div class="p-val" style="color:${meta.warn > 0 ? "var(--bad)" : "var(--ok)"}">${meta.warn}회</div>
+              <div class="p-val" style="color:${meta.warn > 0 ? "var(--bad-ink)" : "var(--ok-ink)"}">${meta.warn}회</div>
             </div>
             <div class="p-box">
               <div class="p-label">입대일 / 전입일</div>
