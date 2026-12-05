@@ -1446,6 +1446,19 @@
       }
     }
 
+    async function updateMemberRoleViaRpc(targetId, nextRoles, post) {
+      const rpcRes = await callRpc("secure_update_member_role", {
+        p_actor_email: currentAccount.email,
+        p_actor_password: currentAccount.pw,
+        p_target_id: Number(targetId),
+        p_new_role: packRoleList(nextRoles, post)
+      });
+      if (rpcRes && rpcRes.ok === false) {
+        throw new Error(rpcRes.error || rpcRes.msg || "역할 저장에 실패했습니다.");
+      }
+      return rpcRes;
+    }
+
     function parseRoleList(rawRole, rank, unit) {
       const str = String(rawRole || "").trim();
       let roles = [];
@@ -2361,13 +2374,13 @@
       const post = document.getElementById(`e_post_${id}`).value.trim();
 
       try {
+        await updateMemberRoleViaRpc(id, nextRoles, post);
         await rest(`roster?id=eq.${encodeURIComponent(id)}`, {
           method: "PATCH",
           body: JSON.stringify({
             nick,
             rank: foundRank,
             unit: document.getElementById(`e_unit_${id}`).value.trim(),
-            role: packRoleList(nextRoles, post),
             week_p: Number(document.getElementById(`e_wp_${id}`).value || 0),
             min_p: Number(document.getElementById(`e_mp_${id}`).value || 0),
             unfulfilled: packMemberExtra({
